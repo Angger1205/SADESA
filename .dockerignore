@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+vendor
+.env
+.env.*
+storage/logs/*.log
+database/*.sqlite
+.agents
+AGENTS.md
+DESIGN.md
+tests
