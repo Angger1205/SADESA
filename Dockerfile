@@ -1,30 +1,8 @@
-FROM node:22-alpine AS frontend
-WORKDIR /app
+FROM php:8.3-apache-bookworm
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
-COPY vite.config.js ./
-COPY resources ./resources
-COPY app ./app
-COPY public ./public
-RUN mkdir -p storage/framework/views && npm run build
-
-FROM php:8.3-apache
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        git \
-        unzip \
-        libfreetype6-dev \
-        libjpeg62-turbo-dev \
-        libpng-dev \
-        libwebp-dev \
-        libicu-dev \
-        libzip-dev \
-        libsqlite3-dev \
-        libpq-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" \
+RUN install-php-extensions \
         pdo_sqlite \
         pdo_mysql \
         pdo_pgsql \
@@ -32,8 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zip \
         bcmath \
         gd \
-        opcache \
-    && rm -rf /var/lib/apt/lists/*
+        opcache
 
 RUN a2enmod rewrite headers \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
@@ -48,10 +25,8 @@ WORKDIR /var/www/html
 COPY . .
 
 RUN rm -f .env .env.* database/*.sqlite \
-    && composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist \
-    && rm -rf public/build
+    && composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
-COPY --from=frontend /app/public/build /var/www/html/public/build
 COPY docker/render-entrypoint.sh /usr/local/bin/render-entrypoint.sh
 
 RUN sed -i 's/\r$//' /usr/local/bin/render-entrypoint.sh \
