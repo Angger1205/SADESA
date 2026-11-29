@@ -1,4 +1,4 @@
-FROM php:8.3-apache-bookworm
+FROM php:8.4-apache-bookworm
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
@@ -23,6 +23,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
 COPY . .
+
+ENV COMPOSER_ALLOW_SUPERUSER=1
 
 RUN rm -f .env .env.* database/*.sqlite \
     && composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
