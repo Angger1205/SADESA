@@ -73,6 +73,31 @@ class SuratPengantar extends Model
     }
 
     /**
+     * Label dan kelas badge status surat dalam Bahasa Indonesia.
+     */
+    public function getStatusInfoAttribute(): array
+    {
+        return match ($this->status) {
+            'disetujui', 'selesai' => [
+                'label' => 'Disetujui / Selesai',
+                'class' => 'bg-emerald-100 text-emerald-950 border-emerald-700',
+            ],
+            'diproses' => [
+                'label' => 'Menunggu Kades',
+                'class' => 'bg-desa-soft text-desa-dark border-desa-action',
+            ],
+            'ditolak' => [
+                'label' => 'Ditolak',
+                'class' => 'bg-red-100 text-red-950 border-red-700',
+            ],
+            default => [
+                'label' => 'Verifikasi Berkas',
+                'class' => 'bg-amber-100 text-amber-950 border-amber-700',
+            ],
+        };
+    }
+
+    /**
      * Nama warga yang disensor sebagian untuk halaman verifikasi QR Code publik.
      */
     public function getNamaWargaDisensorAttribute(): string

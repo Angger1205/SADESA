@@ -5,9 +5,19 @@
                 <div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-desa-dark tracking-tight">Lacak Status Pengaduan</h1>
                 </div>
-                <x-button variant="secondary" href="{{ route('warga.pengaduan.index') }}">
-                    Lihat Riwayat Pengaduan Saya
-                </x-button>
+                @if (auth()->check() && auth()->user()->isWarga() && auth()->user()->warga_id)
+                    <x-button variant="secondary" href="{{ route('warga.pengaduan.index') }}">
+                        Lihat Riwayat Pengaduan Saya
+                    </x-button>
+                @elseif (auth()->check() && auth()->user()->isAdmin())
+                    <x-button variant="secondary" href="{{ route('admin.pengaduan.index') }}">
+                        Monitoring Pengaduan Admin
+                    </x-button>
+                @else
+                    <x-button variant="secondary" href="{{ route('login') }}">
+                        Masuk untuk Buat Pengaduan
+                    </x-button>
+                @endif
             </div>
 
             @if (session('sukses'))
@@ -19,7 +29,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('pengaduan.lacak') }}" method="GET" class="bg-white rounded-2xl border-2 border-desa-border p-6 sm:p-8 shadow-xs">
+            <form action="{{ route('pengaduan.lacak') }}" method="GET" class="bg-white rounded-2xl border border-desa-bright p-6 sm:p-8 shadow-xs">
                 <label for="kode" class="block text-xs font-bold text-desa-dark mb-1">
                     Kode Tiket <span class="text-red-600">*</span>
                 </label>
@@ -32,7 +42,7 @@
                         required
                         maxlength="30"
                         autocomplete="off"
-                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark font-mono uppercase focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark font-mono uppercase focus:outline-none focus:border-2 focus:border-desa-action"
                         placeholder="Contoh: ADU-202610-001"
                     />
                     <x-button variant="primary" type="submit">Lacak Aduan</x-button>
@@ -45,14 +55,14 @@
             @if ($pengaduan)
                 @php
                     $statusInfo = match ($pengaduan->status) {
-                        'diproses' => ['label' => 'Sedang Diproses', 'class' => 'bg-blue-100 text-blue-950 border-blue-700'],
+                        'diproses' => ['label' => 'Sedang Diproses', 'class' => 'bg-desa-soft text-desa-dark border-desa-action'],
                         'selesai' => ['label' => 'Selesai', 'class' => 'bg-emerald-100 text-emerald-950 border-emerald-700'],
                         'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-red-100 text-red-950 border-red-700'],
                         default => ['label' => 'Menunggu', 'class' => 'bg-amber-100 text-amber-950 border-amber-700'],
                     };
                 @endphp
-                <section class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs" aria-labelledby="hasil-lacak">
-                    <div class="bg-desa-soft border-b-2 border-desa-border px-5 py-4">
+                <section class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs" aria-labelledby="hasil-lacak">
+                    <div class="bg-desa-soft border-b border-desa-bright px-5 py-4">
                         <h2 id="hasil-lacak" class="text-lg font-extrabold text-desa-dark">Hasil Pelacakan</h2>
                     </div>
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 p-5 sm:p-6 text-sm">
@@ -74,19 +84,19 @@
                         </div>
                         <div>
                             <dt class="text-xs font-bold text-desa-muted">Tanggal Pengaduan</dt>
-                            <dd class="mt-1 text-desa-dark">{{ $pengaduan->created_at?->translatedFormat('d F Y, H:i') ?? '-' }}</dd>
+                            <dd class="mt-1 text-desa-dark">{{ $pengaduan->created_at?->locale('id')->translatedFormat('d F Y, H:i') ?? '-' }}</dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-xs font-bold text-desa-muted">Judul Pengaduan</dt>
                             <dd class="mt-1 font-semibold text-desa-dark">{{ $pengaduan->judul_pengaduan }}</dd>
                         </div>
                         @if ($pengaduan->tanggapan)
-                            <div class="sm:col-span-2 rounded-xl border-2 border-desa-border bg-desa-mist p-4">
+                            <div class="sm:col-span-2 rounded-xl border border-desa-bright bg-desa-mist p-4">
                                 <dt class="text-xs font-bold text-desa-dark">Tanggapan Pemerintah Desa</dt>
                                 <dd class="mt-2 text-sm text-desa-dark whitespace-pre-line">{{ $pengaduan->tanggapan }}</dd>
                                 @if ($pengaduan->tanggal_tanggapan)
                                     <p class="text-xs text-desa-muted mt-3">
-                                        Ditanggapi pada {{ $pengaduan->tanggal_tanggapan->translatedFormat('d F Y, H:i') }}
+                                        Ditanggapi pada {{ $pengaduan->tanggal_tanggapan->locale('id')->translatedFormat('d F Y, H:i') }}
                                     </p>
                                 @endif
                             </div>

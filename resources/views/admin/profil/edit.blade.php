@@ -1,8 +1,8 @@
 @php
-    $kelasInput = 'w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action';
-    $kelasFile = 'w-full text-sm text-desa-dark file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border file:border-desa-border file:bg-desa-soft file:text-desa-dark file:font-semibold file:cursor-pointer';
-    $kelasKartu = 'bg-white rounded-2xl border-2 border-desa-border shadow-xs overflow-hidden';
-    $kelasJudul = 'bg-desa-soft border-b-2 border-desa-border px-5 py-3 text-base font-extrabold text-desa-dark';
+    $kelasInput = 'w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action';
+    $kelasFile = 'w-full text-sm text-desa-dark file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border file:border-desa-bright file:bg-desa-soft file:text-desa-dark file:font-semibold file:cursor-pointer';
+    $kelasKartu = 'bg-white rounded-2xl border border-desa-bright shadow-xs overflow-hidden';
+    $kelasJudul = 'bg-desa-soft border-b border-desa-bright px-5 py-3 text-base font-extrabold text-desa-dark';
 
     $berkasGambar = [
         'logo_desa' => ['label' => 'Logo desa', 'info' => 'Tampil di navigasi situs. Disarankan PNG transparan, rasio persegi.'],
@@ -13,14 +13,7 @@
 
 <x-admin-layout title="Pengaturan Profil Desa" activeMenu="profil-desa">
     <div class="space-y-6">
-        @if (session('sukses'))
-            <div class="rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">{{ session('sukses') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950 text-sm font-semibold" role="alert">
-                Data belum dapat disimpan. Periksa isian yang ditandai pada formulir di bawah.
-            </div>
-        @endif
+        <x-form-alert />
 
         <form action="{{ route('admin.profil.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
@@ -172,7 +165,7 @@
                         <div class="space-y-2">
                             <label for="{{ $kolom }}" class="block text-xs font-bold text-desa-dark">{{ $meta['label'] }}</label>
 
-                            <div class="h-28 rounded-xl border-2 border-dashed border-desa-border bg-desa-mist flex items-center justify-center overflow-hidden">
+                            <div class="h-28 rounded-xl border border-dashed border-desa-bright bg-desa-mist flex items-center justify-center overflow-hidden">
                                 @if ($ada)
                                     <img src="{{ asset($path) }}" alt="{{ $meta['label'] }} saat ini" class="max-h-full max-w-full object-contain p-2" />
                                 @else
@@ -186,7 +179,7 @@
 
                             @if ($ada)
                                 <label class="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-desa-dark cursor-pointer">
-                                    <input type="checkbox" name="hapus_{{ $kolom }}" value="1" class="w-5 h-5 accent-blue-700" />
+                                    <input type="checkbox" name="hapus_{{ $kolom }}" value="1" class="w-5 h-5 accent-desa-action" />
                                     Hapus berkas ini
                                 </label>
                             @endif
@@ -205,7 +198,7 @@
             <section aria-labelledby="judul-kop" class="{{ $kelasKartu }}">
                 <h2 id="judul-kop" class="{{ $kelasJudul }}">Pratinjau kop surat (data tersimpan)</h2>
                 <div class="p-5 overflow-x-auto">
-                    <div class="min-w-[640px] bg-white border border-desa-border rounded-lg p-4">
+                    <div class="min-w-[640px] bg-white border border-desa-bright rounded-lg p-4">
                         <x-kop-surat :profil="$profil" />
                     </div>
                 </div>

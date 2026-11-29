@@ -13,8 +13,8 @@ class JenisSuratController extends Controller
     {
         $user = Auth::user();
 
-        if (! $user || ! $user->isAdmin()) {
-            abort(403, 'Akses ditolak. Pengaturan penambahan jenis surat khusus untuk Admin / Perangkat Desa / Kepala Desa.');
+        if (! $user || $user->role !== 'admin') {
+            abort(403, 'Akses ditolak. Pengaturan penambahan jenis surat khusus untuk Administrator Desa.');
         }
     }
 
@@ -74,7 +74,7 @@ class JenisSuratController extends Controller
             'form_input_tambahan' => $formInputTambahan,
             'template_narasi' => $validated['template_narasi'] ?? null,
             'template_surat' => 'surat.cetak.template-surat',
-            'is_aktif' => $request->boolean('is_aktif', true),
+            'is_aktif' => $request->boolean('is_aktif'),
         ]);
 
         return redirect()
@@ -202,12 +202,21 @@ class JenisSuratController extends Controller
                 $label = $parts[1] ?? ucwords(str_replace('_', ' ', $name));
                 $type = $parts[2] ?? 'text';
 
-                return [
+                $item = [
                     'name' => $name,
                     'label' => $label,
                     'type' => in_array($type, ['text', 'textarea', 'date', 'number', 'select'], true) ? $type : 'text',
                     'required' => true,
                 ];
+
+                if ($item['type'] === 'select' && ! empty($parts[3])) {
+                    $item['options'] = array_values(array_filter(
+                        array_map('trim', explode(',', $parts[3])),
+                        fn ($opt) => $opt !== ''
+                    ));
+                }
+
+                return $item;
             })
             ->all();
     }

@@ -17,7 +17,7 @@
                         name="cari"
                         value="{{ $cari }}"
                         placeholder="Ketik NIK atau nama lengkap"
-                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
                     />
                 </div>
                 <div>
@@ -25,7 +25,7 @@
                     <select
                         id="status"
                         name="status"
-                        class="min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
                     >
                         <option value="">Semua Status</option>
                         @foreach (\App\Models\Warga::STATUS_WARGA as $opsi)
@@ -35,7 +35,7 @@
                 </div>
                 <x-button variant="primary" type="submit">Cari</x-button>
                 @if ($cari || $status)
-                    <x-button variant="secondary" href="{{ route('admin.kependudukan.warga.index') }}">Reset</x-button>
+                    <x-button variant="secondary" href="{{ route('admin.kependudukan.warga.index') }}">Atur Ulang</x-button>
                 @endif
             </form>
 
@@ -55,30 +55,50 @@
                 :actionHref="$bolehKelola ? route('admin.kependudukan.warga.create') : null"
             />
         @else
-            <div class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs">
+            <div class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-desa-soft border-b-2 border-desa-border text-xs font-extrabold text-desa-dark">
+                            <tr class="bg-desa-soft border-b border-desa-bright text-xs font-extrabold text-desa-dark">
                                 <th class="py-3.5 px-4">No</th>
                                 <th class="py-3.5 px-4">NIK</th>
                                 <th class="py-3.5 px-4">Nama Lengkap</th>
                                 <th class="py-3.5 px-4">L/P</th>
                                 <th class="py-3.5 px-4">Kartu Keluarga</th>
                                 <th class="py-3.5 px-4">Status</th>
-                                @if ($bolehKelola)
-                                    <th class="py-3.5 px-4 text-right">Aksi</th>
-                                @endif
+                                <th class="py-3.5 px-4 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-blue-200 text-sm">
+                        <tbody class="divide-y divide-desa-soft text-sm">
                             @foreach ($wargas as $w)
                                 @php
                                     $kelasStatus = match ($w->status_warga) {
                                         'Aktif' => 'bg-emerald-100 text-emerald-950 border-emerald-700',
                                         'Pindah' => 'bg-amber-100 text-amber-950 border-amber-700',
-                                        default => 'bg-desa-soft text-desa-dark border-desa-border',
+                                        default => 'bg-desa-soft text-desa-dark border-desa-bright',
                                     };
+                                    $detailWarga = [
+                                        'title' => $w->nama_lengkap,
+                                        'subtitle' => 'NIK ' . $w->nik,
+                                        'badge' => $w->status_warga,
+                                        'link' => $bolehKelola ? route('admin.kependudukan.warga.edit', $w) : null,
+                                        'linkLabel' => 'Ubah Data Warga',
+                                        'sameTab' => true,
+                                        'fields' => [
+                                            ['label' => 'NIK', 'value' => $w->nik],
+                                            ['label' => 'Nama Lengkap', 'value' => $w->nama_lengkap],
+                                            ['label' => 'Jenis Kelamin', 'value' => $w->jenis_kelamin],
+                                            ['label' => 'Tempat, Tanggal Lahir', 'value' => $w->tempat_lahir . ', ' . $w->tanggal_lahir->format('d/m/Y')],
+                                            ['label' => 'Agama', 'value' => $w->agama ?: '-'],
+                                            ['label' => 'Pendidikan Terakhir', 'value' => $w->pendidikan_terakhir ?: '-'],
+                                            ['label' => 'Pekerjaan', 'value' => $w->pekerjaan ?: '-'],
+                                            ['label' => 'Status Perkawinan', 'value' => $w->status_perkawinan ?: '-'],
+                                            ['label' => 'Nomor KK', 'value' => $w->kartuKeluarga->no_kk ?? '-'],
+                                            ['label' => 'Hubungan Keluarga', 'value' => $w->status_hubungan_keluarga ?: '-'],
+                                            ['label' => 'Status Warga', 'value' => $w->status_warga],
+                                            ['label' => 'Nomor HP', 'value' => $w->no_hp ?: '-'],
+                                        ],
+                                    ];
                                 @endphp
                                 <tr class="hover:bg-desa-mist/70 transition-colors">
                                     <td class="py-3.5 px-4 font-mono">{{ $wargas->firstItem() + $loop->index }}</td>
@@ -99,32 +119,14 @@
                                             {{ $w->status_warga }}
                                         </span>
                                     </td>
-                                    @if ($bolehKelola)
-                                        <td class="py-3.5 px-4">
-                                            <div class="flex justify-end gap-2">
-                                                <a
-                                                    href="{{ route('admin.kependudukan.warga.edit', $w) }}"
-                                                    class="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold hover:bg-desa-bright"
-                                                >
-                                                    Ubah
-                                                </a>
-                                                <form
-                                                    method="POST"
-                                                    action="{{ route('admin.kependudukan.warga.destroy', $w) }}"
-                                                    onsubmit="return confirm('Hapus data warga {{ e($w->nama_lengkap) }}? Tindakan ini tidak bisa dibatalkan.')"
-                                                >
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button
-                                                        type="submit"
-                                                        class="min-h-[44px] px-3 py-1.5 rounded-lg bg-red-100 text-red-950 border border-red-700 text-xs font-bold hover:bg-red-200 cursor-pointer"
-                                                    >
-                                                        Hapus
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    @endif
+                                    <td class="py-3.5 px-4 whitespace-nowrap">
+                                        <x-admin-table-actions
+                                            :detail="$detailWarga"
+                                            :editHref="$bolehKelola ? route('admin.kependudukan.warga.edit', $w) : null"
+                                            :deleteAction="$bolehKelola ? route('admin.kependudukan.warga.destroy', $w) : null"
+                                            :deleteConfirm="'Hapus data warga ' . $w->nama_lengkap . '? Tindakan ini tidak bisa dibatalkan.'"
+                                        />
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

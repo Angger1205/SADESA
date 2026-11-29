@@ -1,29 +1,19 @@
 @php
-    $kelasInput = 'w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action';
+    $kelasInput = 'w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action';
     $mode = $sedangDiubah ? 'ubah' : 'tambah';
     $kelasStatus = [
-        'Akan Datang' => 'bg-blue-100 text-blue-950 border-blue-700',
+        'Akan Datang' => 'bg-desa-soft text-desa-dark border-desa-action',
         'Berlangsung' => 'bg-emerald-100 text-emerald-950 border-emerald-700',
-        'Selesai' => 'bg-desa-soft text-desa-dark border-desa-border',
+        'Selesai' => 'bg-desa-mist text-desa-muted border-desa-bright',
     ];
 @endphp
 
 <x-admin-layout title="Kelola Agenda Kegiatan Desa" activeMenu="agenda">
     <div class="space-y-6">
-        @if (session('sukses'))
-            <div class="rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">{{ session('sukses') }}</div>
-        @endif
-        @if (session('gagal'))
-            <div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950 text-sm font-semibold" role="alert">{{ session('gagal') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950 text-sm font-semibold" role="alert">
-                Data belum dapat disimpan. Periksa isian yang ditandai pada formulir di bawah.
-            </div>
-        @endif
+        <x-form-alert />
 
-        <section id="form-agenda" aria-labelledby="judul-form" class="bg-white rounded-2xl border-2 border-desa-border shadow-xs overflow-hidden">
-            <h2 id="judul-form" class="bg-desa-soft border-b-2 border-desa-border px-5 py-3 text-base font-extrabold text-desa-dark">
+        <section id="form-agenda" aria-labelledby="judul-form" class="bg-white rounded-2xl border border-desa-bright shadow-xs overflow-hidden">
+            <h2 id="judul-form" class="bg-desa-soft border-b border-desa-bright px-5 py-3 text-base font-extrabold text-desa-dark">
                 {{ $mode === 'ubah' ? 'Ubah agenda kegiatan' : 'Tambah agenda kegiatan' }}
             </h2>
 
@@ -87,15 +77,15 @@
 
                 <div class="sm:col-span-2 lg:col-span-4">
                     <label for="poster" class="block text-xs font-bold text-desa-dark mb-1">Poster kegiatan</label>
-                    <input type="file" id="poster" name="poster" accept="image/png,image/jpeg,image/webp" class="w-full text-sm text-desa-dark file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border file:border-desa-border file:bg-desa-soft file:text-desa-dark file:font-semibold file:cursor-pointer" />
+                    <input type="file" id="poster" name="poster" accept="image/png,image/jpeg,image/webp" class="w-full text-sm text-desa-dark file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border file:border-desa-bright file:bg-desa-soft file:text-desa-dark file:font-semibold file:cursor-pointer" />
                     <p class="text-xs text-desa-muted mt-1">Format JPG, PNG, atau WebP. Maksimal 2 MB.</p>
                     @error('poster') <p class="text-xs font-bold text-red-600 mt-1">{{ $message }}</p> @enderror
 
                     @if ($sedangDiubah?->poster_url)
                         <div class="mt-3 flex items-center gap-3">
-                            <img src="{{ $sedangDiubah->poster_url }}" alt="Poster saat ini" class="w-16 h-20 object-cover rounded-lg border-2 border-desa-border" />
+                            <img src="{{ $sedangDiubah->poster_url }}" alt="Poster saat ini" class="w-16 h-20 object-cover rounded-lg border border-desa-bright" />
                             <label class="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-desa-dark cursor-pointer">
-                                <input type="checkbox" name="hapus_poster" value="1" class="w-5 h-5 accent-blue-700" />
+                                <input type="checkbox" name="hapus_poster" value="1" class="w-5 h-5 accent-desa-action" />
                                 Hapus poster ini
                             </label>
                         </div>
@@ -124,11 +114,11 @@
             @if ($agendas->isEmpty())
                 <x-ui-state type="empty" title="Belum ada agenda" message="Belum ada agenda yang sesuai. Tambahkan agenda baru melalui formulir di atas." />
             @else
-                <div class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs">
+                <div class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-desa-soft border-b-2 border-desa-border text-xs font-extrabold text-desa-dark">
+                                <tr class="bg-desa-soft border-b border-desa-bright text-xs font-extrabold text-desa-dark">
                                     <th scope="col" class="py-3.5 px-4">Judul</th>
                                     <th scope="col" class="py-3.5 px-4">Tanggal</th>
                                     <th scope="col" class="py-3.5 px-4">Jam</th>
@@ -138,7 +128,7 @@
                                     <th scope="col" class="py-3.5 px-4 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-blue-200 text-sm">
+                            <tbody class="divide-y divide-desa-soft text-sm">
                                 @foreach ($agendas as $agenda)
                                     @php $status = $agenda->status_tampil; @endphp
                                     <tr class="hover:bg-desa-mist/70 transition-colors {{ $sedangDiubah?->id === $agenda->id ? 'bg-desa-soft/60' : '' }}">
@@ -161,15 +151,34 @@
                                         <td class="py-3.5 px-4 whitespace-nowrap">
                                             <span class="inline-flex min-h-[32px] items-center px-3 py-1 rounded-full text-xs font-bold border {{ $kelasStatus[$status] }}">{{ $status }}</span>
                                         </td>
-                                        <td class="py-3.5 px-4">
-                                            <div class="flex flex-wrap justify-end gap-2">
-                                                <a href="{{ route('admin.informasi.agenda.index', ['ubah' => $agenda->id, 'page' => request('page')]) }}#form-agenda" class="inline-flex min-h-[44px] items-center px-3 py-2 rounded-lg bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold hover:bg-desa-bright">Ubah</a>
-                                                <form action="{{ route('admin.informasi.agenda.destroy', $agenda->id) }}" method="POST" onsubmit="return confirm('Hapus agenda ini secara permanen?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="inline-flex min-h-[44px] items-center px-3 py-2 rounded-lg bg-red-50 text-red-950 border border-red-700 text-xs font-bold hover:bg-red-100 cursor-pointer">Hapus</button>
-                                                </form>
-                                            </div>
+                                        <td class="py-3.5 px-4 whitespace-nowrap">
+                                            @php
+                                                $tanggalAgendaText = $agenda->tanggal_mulai->locale('id')->translatedFormat('d F Y');
+                                                if ($agenda->tanggal_selesai && ! $agenda->tanggal_selesai->isSameDay($agenda->tanggal_mulai)) {
+                                                    $tanggalAgendaText .= ' s.d. ' . $agenda->tanggal_selesai->locale('id')->translatedFormat('d F Y');
+                                                }
+                                                $detailAgenda = [
+                                                    'title' => $agenda->judul_agenda,
+                                                    'subtitle' => $tanggalAgendaText,
+                                                    'badge' => $status,
+                                                    'image' => $agenda->poster_url,
+                                                    'link' => route('informasi.agenda.index', ['bulan' => $agenda->tanggal_mulai->format('Y-m')]),
+                                                    'linkLabel' => 'Buka di Kalender Publik',
+                                                    'fields' => [
+                                                        ['label' => 'Jam Kegiatan', 'value' => $agenda->jam_tampil ?? '-'],
+                                                        ['label' => 'Lokasi', 'value' => $agenda->lokasi ?: '-'],
+                                                        ['label' => 'Koordinator', 'value' => $agenda->koordinator ?: '-'],
+                                                        ['label' => 'Status', 'value' => $status],
+                                                        ['label' => 'Deskripsi Kegiatan', 'value' => $agenda->deskripsi ?: '-', 'full' => true],
+                                                    ],
+                                                ];
+                                            @endphp
+                                            <x-admin-table-actions
+                                                :detail="$detailAgenda"
+                                                :editHref="route('admin.informasi.agenda.index', ['ubah' => $agenda->id, 'page' => request('page')]) . '#form-agenda'"
+                                                :deleteAction="route('admin.informasi.agenda.destroy', $agenda->id)"
+                                                deleteConfirm="Hapus agenda ini secara permanen?"
+                                            />
                                         </td>
                                     </tr>
                                 @endforeach

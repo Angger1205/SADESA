@@ -30,7 +30,7 @@
                         <a
                             href="{{ route('surat.verifikasi', $surat->qr_token) }}"
                             target="_blank"
-                            class="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-lg bg-white text-desa-dark border-2 border-desa-border text-xs font-bold hover:bg-desa-soft transition-colors"
+                            class="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-lg bg-white text-desa-dark border border-desa-bright text-xs font-bold hover:bg-desa-soft transition-colors"
                         >
                             Cek Halaman Validasi QR
                         </a>
@@ -40,13 +40,13 @@
         </div>
 
         @if (session('success'))
-            <div class="mb-6 rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">
+            <div class="mb-6 rounded-xl border border-emerald-500 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">
                 {{ session('success') }}
             </div>
         @endif
 
         @if (in_array($surat->status, ['disetujui', 'selesai']))
-            <div class="mb-6 rounded-2xl border-2 border-emerald-700 bg-emerald-50 p-5 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="mb-6 rounded-2xl border border-emerald-500 bg-emerald-50 p-5 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-700 text-white text-xs font-bold">
                         STATUS: DISETUJUI &amp; SIAP CETAK
@@ -68,7 +68,7 @@
                 </a>
             </div>
         @elseif ($surat->status === 'ditolak')
-            <div class="mb-6 rounded-2xl border-2 border-red-700 bg-red-50 p-5 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="mb-6 rounded-2xl border border-red-500 bg-red-50 p-5 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <span class="inline-block px-2.5 py-0.5 rounded bg-red-700 text-white text-xs font-bold">
                         STATUS: PERMOHONAN DITOLAK
@@ -88,18 +88,18 @@
                 </a>
             </div>
         @elseif ($surat->status === 'diproses')
-            <div class="mb-6 rounded-2xl border-2 border-desa-action bg-desa-soft p-5 text-desa-dark space-y-1">
+            <div class="mb-6 rounded-2xl border border-desa-action bg-desa-soft p-5 text-desa-dark space-y-1">
                 <span class="inline-block px-2.5 py-0.5 rounded bg-desa-action text-white text-xs font-bold mb-1">
-                    STATUS: TAHAP 2 • LOLOS VERIFIKASI • MENUNGGU PENGESAHAN KEPALA DESA
+                    STATUS: TAHAP 2 &bull; LOLOS VERIFIKASI &bull; MENUNGGU PENGESAHAN KEPALA DESA
                 </span>
                 <h2 class="text-base font-extrabold">
                     Menunggu Tanda Tangan Resmi Kepala Desa Pabelan
                 </h2>
             </div>
         @else
-            <div class="mb-6 rounded-2xl border-2 border-amber-600 bg-amber-50 p-5 text-amber-950 space-y-1">
+            <div class="mb-6 rounded-2xl border border-amber-500 bg-amber-50 p-5 text-amber-950 space-y-1">
                 <span class="inline-block px-2.5 py-0.5 rounded bg-amber-700 text-white text-xs font-bold mb-1">
-                    STATUS: TAHAP 1 • MENUNGGU VERIFIKASI BERKAS STAF PELAYANAN
+                    STATUS: TAHAP 1 &bull; MENUNGGU VERIFIKASI BERKAS STAF PELAYANAN
                 </span>
                 <h2 class="text-base font-extrabold">
                     Permohonan Dalam Antrean Pemeriksaan Berkas
@@ -108,29 +108,29 @@
         @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-7 bg-white rounded-2xl border-2 border-desa-border p-6 space-y-6">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-desa-bright p-6 space-y-6">
                 <div>
-                    <h2 class="text-lg font-extrabold text-desa-dark pb-2 border-b-2 border-desa-soft">
+                    <h2 class="text-lg font-extrabold text-desa-dark pb-2 border-b border-desa-soft">
                         A. Identitas Pemohon &amp; Keperluan Surat
                     </h2>
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 text-sm">
-                        <div class="bg-desa-mist p-3 rounded-lg border border-blue-200">
+                        <div class="bg-desa-mist p-3 rounded-lg border border-desa-bright">
                             <dt class="text-xs font-bold text-desa-muted">Nama Lengkap Pemohon</dt>
                             <dd class="font-extrabold text-desa-dark mt-0.5">{{ $surat->warga->nama_lengkap ?? '-' }}</dd>
                         </div>
-                        <div class="bg-desa-mist p-3 rounded-lg border border-blue-200">
+                        <div class="bg-desa-mist p-3 rounded-lg border border-desa-bright">
                             <dt class="text-xs font-bold text-desa-muted">NIK / No. KK</dt>
                             <dd class="font-mono font-bold text-desa-dark mt-0.5">{{ $surat->warga->nik ?? '-' }} / {{ $surat->warga->kartuKeluarga->no_kk ?? '-' }}</dd>
                         </div>
-                        <div class="bg-desa-mist p-3 rounded-lg border border-blue-200">
+                        <div class="bg-desa-mist p-3 rounded-lg border border-desa-bright">
                             <dt class="text-xs font-bold text-desa-muted">Jenis Surat</dt>
                             <dd class="font-bold text-desa-dark mt-0.5">[{{ $surat->jenisSurat->kode_surat ?? '-' }}] {{ $surat->jenisSurat->nama_surat ?? '-' }}</dd>
                         </div>
-                        <div class="bg-desa-mist p-3 rounded-lg border border-blue-200">
+                        <div class="bg-desa-mist p-3 rounded-lg border border-desa-bright">
                             <dt class="text-xs font-bold text-desa-muted">Nomor Surat Resmi</dt>
                             <dd class="font-mono font-bold text-desa-dark mt-0.5">{{ $surat->nomor_surat ?? 'Menunggu Persetujuan Admin' }}</dd>
                         </div>
-                        <div class="sm:col-span-2 bg-desa-mist p-3 rounded-lg border border-blue-200">
+                        <div class="sm:col-span-2 bg-desa-mist p-3 rounded-lg border border-desa-bright">
                             <dt class="text-xs font-bold text-desa-muted">Keperluan Pengajuan</dt>
                             <dd class="font-semibold text-desa-dark mt-0.5">{{ $surat->keperluan }}</dd>
                         </div>
@@ -138,13 +138,13 @@
                 </div>
 
                 <div>
-                    <h2 class="text-lg font-extrabold text-desa-dark pb-2 border-b-2 border-desa-soft">
+                    <h2 class="text-lg font-extrabold text-desa-dark pb-2 border-b border-desa-soft">
                         B. Rincian Isian Khusus Surat
                     </h2>
                     @if (!empty($dataTambahan))
                         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 text-sm">
                             @foreach ($dataTambahan as $key => $val)
-                                <div class="bg-desa-mist p-3 rounded-lg border border-blue-200">
+                                <div class="bg-desa-mist p-3 rounded-lg border border-desa-bright">
                                     <dt class="text-xs font-bold text-desa-muted">{{ ucwords(str_replace('_', ' ', $key)) }}</dt>
                                     <dd class="font-bold text-desa-dark mt-0.5">{{ is_array($val) ? implode(', ', $val) : $val }}</dd>
                                 </div>
@@ -156,8 +156,8 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-5 bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4">
-                <h2 class="text-lg font-extrabold text-desa-dark pb-2 border-b-2 border-desa-soft">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-desa-bright p-6 space-y-4">
+                <h2 class="text-lg font-extrabold text-desa-dark pb-2 border-b border-desa-soft">
                     C. Berkas Persyaratan Terunggah
                 </h2>
 
@@ -170,10 +170,10 @@
                                 $orig = is_array($info) ? ($info['original_name'] ?? basename((string) $path)) : basename((string) $path);
                                 $size = is_array($info) && isset($info['size_kb']) ? $info['size_kb'] . ' KB' : '';
                             @endphp
-                            <li class="p-3.5 rounded-xl bg-desa-mist border border-desa-border flex items-center justify-between gap-3">
+                            <li class="p-3.5 rounded-xl bg-desa-mist border border-desa-bright flex items-center justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="text-xs font-extrabold text-desa-dark">{{ $label }}</p>
-                                    <p class="text-[11px] font-mono text-desa-muted truncate">
+                                    <p class="text-xs font-mono text-desa-muted truncate">
                                         {{ $orig }} {{ $size ? '• ' . $size : '' }}
                                     </p>
                                 </div>
@@ -181,7 +181,7 @@
                                     <a
                                         href="{{ asset('storage/' . $path) }}"
                                         target="_blank"
-                                        class="shrink-0 min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg bg-white text-desa-action border border-desa-border text-xs font-bold hover:bg-desa-soft"
+                                        class="shrink-0 min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg bg-white text-desa-action border border-desa-bright text-xs font-bold hover:bg-desa-soft"
                                     >
                                         Lihat Berkas
                                     </a>
@@ -190,14 +190,14 @@
                         @endforeach
                     </ul>
                 @elseif ($surat->file_lampiran)
-                    <div class="p-4 rounded-xl bg-desa-mist border border-desa-border flex items-center justify-between">
+                    <div class="p-4 rounded-xl bg-desa-mist border border-desa-bright flex items-center justify-between">
                         <span class="text-xs font-bold text-desa-dark">Berkas Lampiran Utama</span>
                         <a href="{{ asset('storage/' . $surat->file_lampiran) }}" target="_blank" class="min-h-[44px] inline-flex items-center text-xs font-bold text-desa-action hover:underline">
                             Buka Berkas
                         </a>
                     </div>
                 @else
-                    <p class="text-xs text-desa-muted bg-desa-mist p-4 rounded-xl border border-desa-border">
+                    <p class="text-xs text-desa-muted bg-desa-mist p-4 rounded-xl border border-desa-bright">
                         Belum ada file lampiran yang tercatat pada permohonan ini.
                     </p>
                 @endif

@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\InformasiController;
 use App\Http\Controllers\Public\VerifikasiSuratController;
 use App\Http\Controllers\Public\PengaduanPublicController;
@@ -15,9 +16,7 @@ use Illuminate\Support\Facades\Route;
 | Dikelola oleh: Anggota 4, 5, 6 (dan Verifikasi QR Surat oleh Anggota 2)
 */
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Halaman Profil Desa & Aparatur (About Desa) - Anggota 5: Muhammad Ramdhani - K3524080
 Route::prefix('profil')->name('profil.')->group(function () {

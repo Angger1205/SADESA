@@ -20,9 +20,9 @@
     };
 
     $containerStyles = match ($type) {
-        'error' => 'bg-red-50 border-2 border-red-700 text-red-950',
-        'loading' => 'bg-desa-soft/70 border-2 border-desa-border text-desa-dark',
-        default => 'bg-white border-2 border-dashed border-desa-border text-desa-dark',
+        'error' => 'bg-red-50 border border-red-400 text-red-950',
+        'loading' => 'bg-desa-soft/70 border border-desa-bright text-desa-dark',
+        default => 'bg-white border border-dashed border-desa-border/50 text-desa-dark',
     };
 
     $roleAttr = $type === 'error' ? 'alert' : 'status';
@@ -33,7 +33,7 @@
     aria-live="{{ $type === 'error' ? 'assertive' : 'polite' }}"
     {{ $attributes->merge(['class' => "rounded-xl p-6 sm:p-8 text-center $containerStyles"]) }}
 >
-    <div class="mx-auto mb-3 w-12 h-12 rounded-full flex items-center justify-center {{ $type === 'error' ? 'bg-red-200 text-red-950 border border-red-700' : 'bg-desa-bright text-desa-dark border border-desa-border' }}">
+    <div class="mx-auto mb-3 w-12 h-12 rounded-full flex items-center justify-center {{ $type === 'error' ? 'bg-red-100 text-red-950 border border-red-400' : 'bg-desa-soft text-desa-dark border border-desa-bright' }}">
         @if ($type === 'loading')
             <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>

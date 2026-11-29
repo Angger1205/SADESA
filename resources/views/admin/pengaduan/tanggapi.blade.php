@@ -1,10 +1,6 @@
 <x-admin-layout title="Detail & Tanggapi Pengaduan" activeMenu="pengaduan">
     <div class="space-y-6">
-        @if (session('sukses'))
-            <div class="rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">
-                {{ session('sukses') }}
-            </div>
-        @endif
+        <x-form-alert :showErrors="false" />
 
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -15,15 +11,15 @@
 
         @php
             $statusInfo = match ($pengaduan->status) {
-                'diproses' => ['label' => 'Diproses', 'class' => 'bg-blue-100 text-blue-950 border-blue-700'],
+                'diproses' => ['label' => 'Diproses', 'class' => 'bg-desa-soft text-desa-dark border-desa-action'],
                 'selesai' => ['label' => 'Selesai', 'class' => 'bg-emerald-100 text-emerald-950 border-emerald-700'],
                 'ditolak' => ['label' => 'Ditolak', 'class' => 'bg-red-100 text-red-950 border-red-700'],
                 default => ['label' => 'Menunggu', 'class' => 'bg-amber-100 text-amber-950 border-amber-700'],
             };
         @endphp
 
-        <section class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs" aria-labelledby="detail-pengaduan">
-            <div class="bg-desa-soft border-b-2 border-desa-border px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <section class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs" aria-labelledby="detail-pengaduan">
+            <div class="bg-desa-soft border-b border-desa-bright px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="detail-pengaduan" class="text-lg font-extrabold text-desa-dark">{{ $pengaduan->judul_pengaduan }}</h2>
                 <span class="inline-flex min-h-[32px] items-center px-3 py-1 rounded-full text-xs font-bold border {{ $statusInfo['class'] }}">
                     {{ $statusInfo['label'] }}
@@ -35,7 +31,7 @@
                         <dt class="text-xs font-bold text-desa-muted">Nama Pelapor</dt>
                         @if ($pengaduan->is_anonim)
                             <dd class="mt-1 font-semibold text-desa-dark">Pelapor Anonim</dd>
-                            <dd class="mt-1 inline-flex px-2.5 py-0.5 rounded-full bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold">
+                            <dd class="mt-1 inline-flex px-2.5 py-0.5 rounded-full bg-desa-soft text-desa-dark border border-desa-bright text-xs font-bold">
                                 Identitas Dirahasiakan
                             </dd>
                         @else
@@ -64,7 +60,7 @@
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-xs font-bold text-desa-muted">Isi Pengaduan</dt>
-                        <dd class="mt-1 rounded-xl border-2 border-desa-border bg-desa-mist p-4 text-desa-dark whitespace-pre-line">{{ $pengaduan->isi_pengaduan }}</dd>
+                        <dd class="mt-1 rounded-xl border border-desa-bright bg-desa-mist p-4 text-desa-dark whitespace-pre-line">{{ $pengaduan->isi_pengaduan }}</dd>
                     </div>
                     @if ($pengaduan->tanggapan)
                         <div class="sm:col-span-2">
@@ -89,7 +85,7 @@
                             href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pengaduan->foto_bukti) }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex min-h-[44px] rounded-xl border-2 border-desa-border overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-desa-action"
+                            class="inline-flex min-h-[44px] rounded-xl border border-desa-bright overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-desa-action"
                         >
                             <img
                                 src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pengaduan->foto_bukti) }}"
@@ -99,7 +95,7 @@
                         </a>
                         <p class="text-xs text-desa-muted mt-2">Pilih foto untuk melihat ukuran penuh.</p>
                     @else
-                        <div class="min-h-32 flex items-center justify-center rounded-xl border-2 border-dashed border-desa-border bg-desa-mist p-4 text-center text-sm text-desa-muted">
+                        <div class="min-h-32 flex items-center justify-center rounded-xl border border-dashed border-desa-bright bg-desa-mist p-4 text-center text-sm text-desa-muted">
                             Tidak ada foto bukti yang dilampirkan.
                         </div>
                     @endif
@@ -107,7 +103,7 @@
             </div>
         </section>
 
-        <section class="bg-white rounded-2xl border-2 border-desa-border p-5 sm:p-6 shadow-xs" aria-labelledby="tindak-lanjut-pengaduan">
+        <section class="bg-white rounded-2xl border border-desa-bright p-5 sm:p-6 shadow-xs" aria-labelledby="tindak-lanjut-pengaduan">
             <h2 id="tindak-lanjut-pengaduan" class="text-lg font-extrabold text-desa-dark mb-5">Perbarui Status &amp; Tanggapan Admin</h2>
             <form action="{{ route('admin.pengaduan.tanggapi.store', $pengaduan->id) }}" method="POST" class="space-y-6">
                 @csrf
@@ -120,7 +116,7 @@
                             id="status"
                             name="status"
                             required
-                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
                         >
                             @foreach (['menunggu' => 'Menunggu', 'diproses' => 'Diproses', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'] as $nilai => $label)
                                 <option value="{{ $nilai }}" @selected(old('status', $pengaduan->status) === $nilai)>{{ $label }}</option>
@@ -140,7 +136,7 @@
                             name="tanggapan"
                             maxlength="10000"
                             rows="5"
-                            class="w-full min-h-[140px] px-3.5 py-3 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                            class="w-full min-h-[140px] px-3.5 py-3 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
                             placeholder="Jelaskan tindak lanjut atau informasi untuk pelapor."
                         >{{ old('tanggapan', $pengaduan->tanggapan) }}</textarea>
                         @error('tanggapan')

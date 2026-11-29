@@ -89,8 +89,9 @@ class SuratPengantarController extends Controller
 
         $aparaturs = Aparatur::where('status_aktif', true)->orderBy('urutan')->get();
         $rekomendasiNomor = $surat->nomor_surat ?: $this->generateNomorSuratOtomatis($surat);
+        $profil = ProfilDesa::first();
 
-        return view('admin.surat.proses', compact('surat', 'aparaturs', 'rekomendasiNomor'));
+        return view('admin.surat.proses', compact('surat', 'aparaturs', 'rekomendasiNomor', 'profil'));
     }
 
     public function keputusan(Request $request, $id)
@@ -242,22 +243,34 @@ class SuratPengantarController extends Controller
     {
         $format = $surat->jenisSurat->format_nomor ?? '{KODE}/{NOMOR}/DS-PBL/{BULAN}/{TAHUN}';
         $kode = $surat->jenisSurat->kode_surat ?? '470';
+        $tahunIni = (string) now()->year;
 
-        $urutanTahunIni = SuratPengantar::whereYear('created_at', now()->year)
+        $urutanTerakhir = SuratPengantar::whereYear('created_at', $tahunIni)
             ->whereNotNull('nomor_surat')
-            ->count() + 1;
+            ->pluck('nomor_surat')
+            ->map(function (string $nomor) {
+                $bagian = explode('/', $nomor);
+                return isset($bagian[1]) && is_numeric($bagian[1]) ? (int) $bagian[1] : 0;
+            })
+            ->max() ?? 0;
 
-        $nomorUrut = str_pad((string) $urutanTahunIni, 3, '0', STR_PAD_LEFT);
         $bulanRomawi = [
             1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV',
             5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII',
             9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII',
         ][(int) now()->format('n')] ?? 'X';
 
-        return str_replace(
-            ['{KODE}', '{NOMOR}', '{BULAN}', '{TAHUN}'],
-            [$kode, $nomorUrut, $bulanRomawi, (string) now()->year],
-            $format
-        );
+        $urutan = $urutanTerakhir + 1;
+
+        do {
+            $nomorUrut = str_pad((string) $urutan++, 3, '0', STR_PAD_LEFT);
+            $kandidat = str_replace(
+                ['{KODE}', '{NOMOR}', '{BULAN}', '{TAHUN}'],
+                [$kode, $nomorUrut, $bulanRomawi, $tahunIni],
+                $format
+            );
+        } while (SuratPengantar::where('nomor_surat', $kandidat)->exists());
+
+        return $kandidat;
     }
 }

@@ -17,12 +17,12 @@
                         name="cari"
                         value="{{ $cari }}"
                         placeholder="Ketik No. KK atau nama kepala keluarga"
-                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
                     />
                 </div>
                 <x-button variant="primary" type="submit">Cari</x-button>
                 @if ($cari)
-                    <x-button variant="secondary" href="{{ route('admin.kependudukan.kk.index') }}">Reset</x-button>
+                    <x-button variant="secondary" href="{{ route('admin.kependudukan.kk.index') }}">Atur Ulang</x-button>
                 @endif
             </form>
 
@@ -40,23 +40,40 @@
                 message="Belum ada data, atau kata kunci pencarian belum cocok."
             />
         @else
-            <div class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs">
+            <div class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-desa-soft border-b-2 border-desa-border text-xs font-extrabold text-desa-dark">
+                            <tr class="bg-desa-soft border-b border-desa-bright text-xs font-extrabold text-desa-dark">
                                 <th class="py-3.5 px-4">No</th>
                                 <th class="py-3.5 px-4">No. KK</th>
                                 <th class="py-3.5 px-4">Kepala Keluarga</th>
                                 <th class="py-3.5 px-4">Alamat</th>
                                 <th class="py-3.5 px-4">Anggota</th>
-                                @if ($bolehKelola)
-                                    <th class="py-3.5 px-4 text-right">Aksi</th>
-                                @endif
+                                <th class="py-3.5 px-4 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-blue-200 text-sm">
+                        <tbody class="divide-y divide-desa-soft text-sm">
                             @foreach ($kartuKeluargas as $kk)
+                                @php
+                                    $detailKk = [
+                                        'title' => $kk->kepala_keluarga,
+                                        'subtitle' => 'No. KK ' . $kk->no_kk,
+                                        'badge' => $kk->wargas_count . ' Anggota',
+                                        'link' => $bolehKelola ? route('admin.kependudukan.kk.edit', $kk) : null,
+                                        'linkLabel' => 'Ubah Kartu Keluarga',
+                                        'sameTab' => true,
+                                        'fields' => [
+                                            ['label' => 'Nomor Kartu Keluarga', 'value' => $kk->no_kk],
+                                            ['label' => 'Kepala Keluarga', 'value' => $kk->kepala_keluarga],
+                                            ['label' => 'Dusun', 'value' => $kk->dusun ?: '-'],
+                                            ['label' => 'RT / RW', 'value' => 'RT ' . ($kk->rt ?: '00') . ' / RW ' . ($kk->rw ?: '00')],
+                                            ['label' => 'Kode Pos', 'value' => $kk->kode_pos ?: '-'],
+                                            ['label' => 'Jumlah Anggota', 'value' => $kk->wargas_count . ' orang'],
+                                            ['label' => 'Alamat Lengkap', 'value' => $kk->alamat ?: '-', 'full' => true],
+                                        ],
+                                    ];
+                                @endphp
                                 <tr class="hover:bg-desa-mist/70 transition-colors">
                                     <td class="py-3.5 px-4 font-mono">{{ $kartuKeluargas->firstItem() + $loop->index }}</td>
                                     <td class="py-3.5 px-4 font-mono text-desa-muted">{{ $kk->no_kk }}</td>
@@ -65,32 +82,14 @@
                                         {{ $kk->dusun }} &bull; RT {{ $kk->rt }} / RW {{ $kk->rw }}
                                     </td>
                                     <td class="py-3.5 px-4 text-desa-dark">{{ $kk->wargas_count }} orang</td>
-                                    @if ($bolehKelola)
-                                        <td class="py-3.5 px-4">
-                                            <div class="flex justify-end gap-2">
-                                                <a
-                                                    href="{{ route('admin.kependudukan.kk.edit', $kk) }}"
-                                                    class="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-lg bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold hover:bg-desa-bright"
-                                                >
-                                                    Ubah
-                                                </a>
-                                                <form
-                                                    method="POST"
-                                                    action="{{ route('admin.kependudukan.kk.destroy', $kk) }}"
-                                                    onsubmit="return confirm('Hapus KK {{ $kk->no_kk }}? Tindakan ini tidak bisa dibatalkan.')"
-                                                >
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button
-                                                        type="submit"
-                                                        class="min-h-[44px] px-3 py-1.5 rounded-lg bg-red-100 text-red-950 border border-red-700 text-xs font-bold hover:bg-red-200 cursor-pointer"
-                                                    >
-                                                        Hapus
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    @endif
+                                    <td class="py-3.5 px-4 whitespace-nowrap">
+                                        <x-admin-table-actions
+                                            :detail="$detailKk"
+                                            :editHref="$bolehKelola ? route('admin.kependudukan.kk.edit', $kk) : null"
+                                            :deleteAction="$bolehKelola ? route('admin.kependudukan.kk.destroy', $kk) : null"
+                                            :deleteConfirm="'Hapus KK ' . $kk->no_kk . '? Tindakan ini tidak bisa dibatalkan.'"
+                                        />
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

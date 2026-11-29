@@ -68,13 +68,15 @@ class SuratController extends Controller
         $jenisPerKategori = $jenisSurats->groupBy('kategori');
         $syaratDasarUmum = JenisSurat::SYARAT_DASAR_UMUM;
         $selectedJenisId = $request->query('jenis_surat_id');
+        $profil = ProfilDesa::first();
 
         return view('warga.surat.create', compact(
             'warga',
             'jenisSurats',
             'jenisPerKategori',
             'syaratDasarUmum',
-            'selectedJenisId'
+            'selectedJenisId',
+            'profil'
         ));
     }
 

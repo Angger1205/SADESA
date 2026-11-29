@@ -28,7 +28,7 @@ class InformasiController extends Controller
                 });
             })
             ->orderByRaw('COALESCE(tanggal_publish, created_at) DESC')
-            ->paginate(9)
+            ->paginate(6)
             ->withQueryString();
 
         return view('public.informasi.berita-index', compact('beritas', 'kategoris', 'kategoriAktif', 'kataKunci'));
@@ -67,20 +67,23 @@ class InformasiController extends Controller
         $awal = $bulan->copy()->startOfMonth();
         $akhir = $bulan->copy()->endOfMonth();
 
-        $agendasBulan = Agenda::where('tanggal_mulai', '<=', $akhir->toDateString())
+        $agendaBulanQuery = Agenda::where('tanggal_mulai', '<=', $akhir->toDateString())
             ->whereRaw('COALESCE(tanggal_selesai, tanggal_mulai) >= ?', [$awal->toDateString()])
             ->orderBy('tanggal_mulai')
-            ->orderBy('jam_mulai')
-            ->get();
+            ->orderBy('jam_mulai');
+
+        $semuaAgendaBulan = (clone $agendaBulanQuery)->get();
 
         $penandaKalender = [];
-        foreach ($agendasBulan as $agenda) {
+        foreach ($semuaAgendaBulan as $agenda) {
             $dari = $agenda->tanggal_mulai->copy()->max($awal);
             $sampai = $agenda->tanggal_akhir->copy()->min($akhir);
             for ($hari = $dari->copy(); $hari->lte($sampai); $hari->addDay()) {
                 $penandaKalender[$hari->day] = ($penandaKalender[$hari->day] ?? 0) + 1;
             }
         }
+
+        $agendasBulan = $agendaBulanQuery->paginate(2)->withQueryString();
 
         $akanDatang = Agenda::whereRaw('COALESCE(tanggal_selesai, tanggal_mulai) >= ?', [Agenda::hariIni()])
             ->orderBy('tanggal_mulai')
@@ -101,7 +104,7 @@ class InformasiController extends Controller
             ->withCount('fotos')
             ->when($kategoriAktif, fn ($q) => $q->where('kategori', $kategoriAktif))
             ->latest('tanggal_kegiatan')
-            ->paginate(9)
+            ->paginate(6)
             ->withQueryString();
 
         $daftarKategori = Galeri::KATEGORI;

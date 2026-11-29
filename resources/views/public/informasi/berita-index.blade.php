@@ -1,14 +1,14 @@
 <x-app-layout title="Berita dan Pengumuman Desa" activeNav="berita">
     <x-section-wrapper bgVariant="mist">
         <div class="space-y-8">
-            <div class="max-w-3xl">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-desa-dark tracking-tight">Berita dan Pengumuman Desa</h2>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-desa-dark tracking-tight">Berita dan Pengumuman Desa</h1>
                 <p class="mt-2 text-sm sm:text-base text-desa-muted leading-relaxed">
                     Kabar resmi, pengumuman, dan laporan kegiatan dari Pemerintah Desa untuk seluruh warga.
                 </p>
             </div>
 
-            <div class="bg-white rounded-2xl border-2 border-desa-border p-5 shadow-xs space-y-4">
+            <div class="bg-white rounded-2xl border border-desa-bright p-5 shadow-xs space-y-4">
                 <form action="{{ route('informasi.berita.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 sm:items-end">
                     @if ($kategoriAktif)
                         <input type="hidden" name="kategori" value="{{ $kategoriAktif->slug }}">
@@ -21,13 +21,13 @@
                             name="q"
                             value="{{ $kataKunci }}"
                             placeholder="Ketik judul atau kata kunci"
-                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:border-2 focus:border-desa-action"
                         />
                     </div>
                     <div class="flex gap-2">
                         <x-button variant="primary" type="submit">Cari</x-button>
                         @if ($kataKunci !== '' || $kategoriAktif)
-                            <x-button variant="secondary" href="{{ route('informasi.berita.index') }}">Reset</x-button>
+                            <x-button variant="secondary" href="{{ route('informasi.berita.index') }}">Atur Ulang</x-button>
                         @endif
                     </div>
                 </form>
@@ -36,7 +36,7 @@
                     <a
                         href="{{ route('informasi.berita.index', array_filter(['q' => $kataKunci])) }}"
                         @if (! $kategoriAktif) aria-current="true" @endif
-                        class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full border-2 text-sm font-bold transition-colors {{ ! $kategoriAktif ? 'bg-desa-dark text-white border-desa-dark' : 'bg-white text-desa-dark border-desa-border hover:bg-desa-soft' }}"
+                        class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full border text-sm font-bold transition-colors {{ ! $kategoriAktif ? 'bg-desa-dark text-white border-desa-dark' : 'bg-white text-desa-dark border-desa-bright hover:bg-desa-soft' }}"
                     >
                         Semua
                     </a>
@@ -45,7 +45,7 @@
                         <a
                             href="{{ route('informasi.berita.index', array_filter(['kategori' => $kategori->slug, 'q' => $kataKunci])) }}"
                             @if ($aktif) aria-current="true" @endif
-                            class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full border-2 text-sm font-bold transition-colors {{ $aktif ? 'bg-desa-dark text-white border-desa-dark' : 'bg-white text-desa-dark border-desa-border hover:bg-desa-soft' }}"
+                            class="inline-flex items-center min-h-[44px] px-4 py-2 rounded-full border text-sm font-bold transition-colors {{ $aktif ? 'bg-desa-dark text-white border-desa-dark' : 'bg-white text-desa-dark border-desa-bright hover:bg-desa-soft' }}"
                         >
                             {{ $kategori->nama_kategori }}
                         </a>
@@ -62,20 +62,23 @@
             @else
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach ($beritas as $berita)
-                        <article class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs flex flex-col">
+                        <article class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs flex flex-col">
                             <a href="{{ route('informasi.berita.detail', $berita->slug) }}" class="block" tabindex="-1" aria-hidden="true">
                                 @if ($berita->thumbnail_url)
-                                    <img src="{{ $berita->thumbnail_url }}" alt="" loading="lazy" class="w-full aspect-video object-cover border-b-2 border-desa-border" />
+                                    <img src="{{ $berita->thumbnail_url }}" alt="" loading="lazy" class="w-full aspect-video object-cover border-b border-desa-soft" />
                                 @else
-                                    <div class="w-full aspect-video bg-desa-soft border-b-2 border-desa-border flex items-center justify-center text-sm font-bold text-desa-muted">
-                                        Tanpa gambar
+                                    <div class="w-full aspect-video bg-desa-soft border-b border-desa-bright flex flex-col items-center justify-center gap-1.5 px-4 text-center text-desa-muted">
+                                        <svg class="w-7 h-7 text-desa-action/75" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                                        </svg>
+                                        <span class="text-xs font-bold">{{ $berita->kategori->nama_kategori ?? 'Berita Desa' }}</span>
                                     </div>
                                 @endif
                             </a>
 
                             <div class="p-5 flex flex-col flex-1">
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-desa-muted">
-                                    <span class="inline-flex px-2.5 py-0.5 rounded-full bg-desa-soft text-desa-dark border border-desa-border">
+                                    <span class="inline-flex px-2.5 py-0.5 rounded-full bg-desa-soft text-desa-dark border border-desa-bright">
                                         {{ $berita->kategori->nama_kategori ?? 'Umum' }}
                                     </span>
                                     <time datetime="{{ $berita->tanggal_tampil->toDateString() }}">
@@ -83,11 +86,11 @@
                                     </time>
                                 </div>
 
-                                <h3 class="mt-3 text-lg font-extrabold text-desa-dark leading-snug">
+                                <h2 class="mt-3 text-lg font-extrabold text-desa-dark leading-snug">
                                     <a href="{{ route('informasi.berita.detail', $berita->slug) }}" class="hover:text-desa-action hover:underline">
                                         {{ $berita->judul }}
                                     </a>
-                                </h3>
+                                </h2>
 
                                 <p class="mt-2 text-sm text-desa-muted leading-relaxed flex-1">
                                     {{ \Illuminate\Support\Str::limit($berita->ringkasan ?: strip_tags($berita->konten), 130) }}

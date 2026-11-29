@@ -1,5 +1,5 @@
 @props([
-    'title' => 'Dashboard Pelayanan Desa',
+    'title' => 'Pelayanan Desa',
     'activeMenu' => 'surat',
     'subtitle' => null,
 ])
@@ -19,20 +19,27 @@
         'profil-desa', 'aparatur' => 'profil-desa',
         'profil', 'profil-saya' => 'profil-saya',
         'panduan' => 'panduan',
-        default => 'dashboard',
+        default => 'surat',
     };
 @endphp
 
 <x-app-layout :title="$title . ' - Panel Aparatur & Kepala Desa'" :activeNav="$activeNavMap">
     <x-section-wrapper bgVariant="mist">
-        <div class="mb-6">
+        <div class="mb-5 sm:mb-6">
             <h1 class="text-2xl sm:text-3xl font-extrabold text-desa-dark tracking-tight">
                 {{ $title }}
             </h1>
+            @if ($subtitle)
+                <p class="mt-1.5 text-sm sm:text-base text-desa-muted">
+                    {{ $subtitle }}
+                </p>
+            @endif
         </div>
 
         <div>
             {{ $slot }}
         </div>
     </x-section-wrapper>
+
+    <x-admin-detail-modal />
 </x-app-layout>

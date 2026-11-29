@@ -134,9 +134,4 @@ class ProfilDesaController extends Controller
             'foto_kades' => 'Foto kepala desa',
         ];
     }
-
-        public function aparatur()
-    {
-        return view('admin.profil.aparatur');
-    }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Warga\PengaduanWargaController;
 use App\Http\Controllers\Warga\SuratController;
+use App\Http\Middleware\PeranDiizinkan;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,10 +12,8 @@ use Illuminate\Support\Facades\Route;
 | Dikelola oleh: Anggota 2 (Surat) & Anggota 3 (Pengaduan)
 */
 
-Route::prefix('warga')->name('warga.')->middleware(['auth'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('warga.dashboard');
-    })->name('dashboard');
+Route::prefix('warga')->name('warga.')->middleware(['auth', PeranDiizinkan::class.':warga'])->group(function () {
+    Route::redirect('/dashboard', '/');
 
     // Pengajuan & Pemantauan Surat Mandiri (Anggota 2: Nadhif Athaasyam Nurdewana - K3524062)
     Route::prefix('surat')->name('surat.')->middleware(['can:akses-surat-warga'])->group(function () {

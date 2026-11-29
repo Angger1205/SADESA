@@ -13,7 +13,7 @@
     $nipPejabat = $pejabat->nip_niap ?? ($profil->nip_kepala_desa ?? null);
 
     $dataTambahan = $surat->data_tambahan ?? $surat->data_isian ?? [];
-    $tanggalTerbit = ($surat->tanggal_disetujui ?? $surat->tanggal_selesai ?? now())->translatedFormat('d F Y');
+    $tanggalTerbit = ($surat->tanggal_disetujui ?? $surat->tanggal_selesai ?? now())->locale('id')->translatedFormat('d F Y');
     $urlVerifikasi = $surat->qr_token ? route('surat.verifikasi', $surat->qr_token) : route('home');
     $hashHex = md5($urlVerifikasi);
 @endphp
@@ -73,6 +73,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            min-height: 44px;
             padding: 8px 14px;
             border-radius: 7px;
             font-weight: 700;
@@ -124,6 +125,8 @@
             width: 100%;
             margin-top: 24px;
             border-collapse: collapse;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         .tabel-ttd td {
             vertical-align: top;
@@ -143,6 +146,8 @@
             font-size: 8pt;
             color: #000;
             line-height: 1.35;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         .footnote-item {
             margin-bottom: 2px;
@@ -170,7 +175,7 @@
                 width: 100%;
                 min-height: auto;
                 margin: 0;
-                padding: 0 0 16mm 0;
+                padding: 0;
                 box-shadow: none;
                 display: block;
             }
@@ -178,13 +183,12 @@
                 display: none !important;
             }
             .dokumen-footer {
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                padding-top: 6px;
+                margin-top: 24px;
+                padding-top: 8px;
                 border-top: 1px solid #000;
                 background: #fff;
+                page-break-inside: avoid;
+                break-inside: avoid;
             }
         }
     </style>
@@ -243,7 +247,7 @@
                     <td>:</td>
                     <td>
                         {{ $surat->warga->tempat_lahir ?? '-' }},
-                        {{ $surat->warga && $surat->warga->tanggal_lahir ? $surat->warga->tanggal_lahir->translatedFormat('d F Y') : '-' }}
+                        {{ $surat->warga && $surat->warga->tanggal_lahir ? $surat->warga->tanggal_lahir->locale('id')->translatedFormat('d F Y') : '-' }}
                     </td>
                 </tr>
                 <tr>
@@ -319,15 +323,11 @@
 
                         @if (($surat->tipe_ttd ?? 'qrcode') === 'qrcode' && $surat->qr_token)
                             <div class="qr-box">
-                                <img
-                                    id="qr-code-img"
-                                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($urlVerifikasi) }}&margin=0"
-                                    alt="QR Code Tanda Tangan Elektronik"
-                                    width="84"
-                                    height="84"
-                                    style="display: block; margin: 0 auto; image-rendering: pixelated;"
-                                />
-                                <div id="qr-code-canvas" style="display: none; width: 84px; height: 84px; margin: 0 auto;"></div>
+                                <div
+                                    id="qr-code-svg"
+                                    data-qr-url="{{ $urlVerifikasi }}"
+                                    style="width: 84px; height: 84px; margin: 0 auto;"
+                                ></div>
                             </div>
                             <div style="font-size: 7.5pt; color: #222; margin-top: 2px; line-height: 1.2;">
                                 Ditandatangani Secara Elektronik<br>
@@ -353,7 +353,7 @@
         <!-- 7. Footer Catatan Kaki Keabsahan Dokumen (Running Footer Bawah Halaman Tanpa Logo) -->
         <div class="dokumen-footer">
             <div class="footnote-item">
-                <sup></sup> Dokumen ini diterbitkan dan disahkan secara resmi oleh <strong>Pemerintah Desa {{ $namaDesa }}</strong> melalui Sistem Administrasi dan Informasi Desa (SADESA).
+                Dokumen ini diterbitkan dan disahkan secara resmi oleh <strong>Pemerintah Desa {{ $namaDesa }}</strong> melalui Sistem Administrasi dan Informasi Desa (SADESA).
             </div>
             @if ($surat->qr_token)
                 <div class="footnote-item footnote-url">
@@ -364,31 +364,6 @@
         </div>
     </div>
 
-    <!-- Script Pembuat Fallback QR Code Otomatis (Jika Offline) -->
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var qrImg = document.getElementById('qr-code-img');
-            var qrCanvas = document.getElementById('qr-code-canvas');
-            var verifyUrl = @json($urlVerifikasi);
-
-            if (qrImg) {
-                qrImg.onerror = function () {
-                    qrImg.style.display = 'none';
-                    if (qrCanvas && typeof QRCode !== 'undefined') {
-                        qrCanvas.style.display = 'block';
-                        new QRCode(qrCanvas, {
-                            text: verifyUrl,
-                            width: 84,
-                            height: 84,
-                            colorDark: "#000000",
-                            colorLight: "#ffffff",
-                            correctLevel: QRCode.CorrectLevel.M
-                        });
-                    }
-                };
-            }
-        });
-    </script>
+    @vite(['resources/js/cetak-qr.js'])
 </body>
 </html>

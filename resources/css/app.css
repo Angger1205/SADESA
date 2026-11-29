@@ -1,9 +1,280 @@
 @import 'tailwindcss';
 
+@source '../views';
+@source '../../app/Models';
+@source '../../app/Http';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-desa-dark: #172554;
+    --color-desa-muted: #1E3A8A;
+    --color-desa-action: #1D4ED8;
+    --color-desa-border: #2563EB;
+    --color-desa-bright: #93C5FD;
+    --color-desa-soft: #DBEAFE;
+    --color-desa-mist: #EFF6FF;
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 3px solid #1D4ED8;
+        outline-offset: 2px;
+    }
+}
+
+.leaflet-container {
+    isolation: isolate;
+    z-index: 0 !important;
+}
+
+@keyframes sadesaModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+dialog.sadesa-modal[open] {
+    animation: sadesaModalIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom Civic Blue Animated Dropdown untuk seluruh <select> */
+.sadesa-select-wrap {
+    position: relative;
+    display: inline-block;
+    min-width: 12rem;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+.sadesa-select-wrap.is-full {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.sadesa-select-native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    margin: 0;
+}
+
+.sadesa-select-trigger {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 2.75rem 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(37, 99, 235, 0.6);
+    background-color: #EFF6FF;
+    color: #172554;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sadesa-select-trigger.is-surface-white {
+    background-color: #FFFFFF;
+}
+
+.sadesa-select-trigger:hover:not(:disabled) {
+    border-color: #1D4ED8;
+}
+
+.sadesa-select-trigger:focus-visible,
+.sadesa-select-trigger.is-open {
+    outline: none;
+    border-color: #1D4ED8;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+}
+
+.sadesa-select-trigger:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.sadesa-select-value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sadesa-select-value.is-placeholder {
+    color: #1E3A8A;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.sadesa-select-chevron {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    color: #1D4ED8;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: transform 200ms ease;
+}
+
+.sadesa-select-trigger.is-open .sadesa-select-chevron {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.sadesa-select-menu {
+    position: fixed;
+    z-index: 60;
+    background-color: #FFFFFF;
+    border: 1px solid #93C5FD;
+    border-radius: 0.75rem;
+    box-shadow: 0 12px 28px -6px rgba(23, 37, 84, 0.16);
+    max-height: 15.5rem;
+    overflow-y: auto;
+    padding: 0.375rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: #93C5FD #EFF6FF;
+    opacity: 0;
+    transform: translateY(-8px) scaleY(0.96);
+    transform-origin: top center;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 180ms ease-out;
+}
+
+.sadesa-select-menu.is-flipped {
+    transform-origin: bottom center;
+    transform: translateY(8px) scaleY(0.96);
+}
+
+.sadesa-select-menu.is-open {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    pointer-events: auto;
+    visibility: visible;
+}
+
+.sadesa-select-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sadesa-select-menu::-webkit-scrollbar-track {
+    background: #EFF6FF;
+    border-radius: 9999px;
+}
+
+.sadesa-select-menu::-webkit-scrollbar-thumb {
+    background: #93C5FD;
+    border-radius: 9999px;
+}
+
+.sadesa-select-menu::-webkit-scrollbar-thumb:hover {
+    background: #2563EB;
+}
+
+.sadesa-select-menu::-webkit-scrollbar-button {
+    display: none;
+}
+
+.sadesa-select-group-label {
+    padding: 0.5rem 0.875rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #1E3A8A;
+}
+
+.sadesa-select-option {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.55rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #172554;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sadesa-select-option:hover:not(:disabled),
+.sadesa-select-option:focus-visible {
+    outline: none;
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+}
+
+.sadesa-select-option.is-selected {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+    font-weight: 700;
+}
+
+.sadesa-select-option:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

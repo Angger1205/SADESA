@@ -2,18 +2,24 @@
     <x-section-wrapper bgVariant="mist">
         <div class="space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div class="max-w-3xl">
+                <div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-desa-dark tracking-tight">
                         Sampaikan Pengaduan &amp; Aspirasi
                     </h1>
                 </div>
-                <x-button variant="secondary" href="{{ route('warga.pengaduan.index') }}">
-                    Lihat Riwayat Pengaduan Saya
-                </x-button>
+                @if (auth()->check() && auth()->user()->isWarga() && auth()->user()->warga_id)
+                    <x-button variant="secondary" href="{{ route('warga.pengaduan.index') }}">
+                        Lihat Riwayat Pengaduan Saya
+                    </x-button>
+                @elseif (auth()->check() && auth()->user()->isAdmin())
+                    <x-button variant="secondary" href="{{ route('admin.pengaduan.index') }}">
+                        Monitoring Pengaduan Admin
+                    </x-button>
+                @endif
             </div>
 
             @auth
-                <div class="rounded-xl border-2 border-desa-border bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-desa-dark">
+                <div class="rounded-xl border border-desa-bright bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-desa-dark">
                     <div class="flex items-center gap-2.5">
                         <span class="w-7 h-7 rounded-full bg-desa-action text-white flex items-center justify-center font-bold text-xs shrink-0">&check;</span>
                         <div>
@@ -21,7 +27,7 @@
                         </div>
                     </div>
                     @if (auth()->user()->warga)
-                        <span class="px-2.5 py-1 rounded-md bg-desa-soft border border-desa-border font-mono text-[11px] font-bold">
+                        <span class="px-2.5 py-1 rounded-md bg-desa-soft border border-desa-bright font-mono text-xs font-bold">
                             NIK: {{ auth()->user()->warga->nik }}
                         </span>
                     @endif
@@ -29,13 +35,13 @@
             @endauth
 
             @if (session('sukses'))
-                <div class="rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">
+                <div class="rounded-xl border border-emerald-500 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">
                     {{ session('sukses') }}
                 </div>
             @endif
 
             @error('pengaduan')
-                <div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950 text-sm font-semibold" role="alert">
+                <div class="rounded-xl border border-red-500 bg-red-50 p-4 text-red-950 text-sm font-semibold" role="alert">
                     {{ $message }}
                 </div>
             @enderror
@@ -44,11 +50,11 @@
                 action="{{ route('pengaduan.store') }}"
                 method="POST"
                 enctype="multipart/form-data"
-                class="space-y-6 bg-white rounded-2xl border-2 border-desa-border p-6 sm:p-8 shadow-xs"
+                class="space-y-6 bg-white rounded-2xl border border-desa-bright p-6 sm:p-8 shadow-xs"
             >
                 @csrf
 
-                <div class="rounded-xl border-2 border-desa-border bg-desa-mist p-4">
+                <div class="rounded-xl border border-desa-bright bg-desa-mist p-4">
                     <label for="is_anonim" class="flex min-h-[44px] items-center gap-3 cursor-pointer">
                         <input
                             type="checkbox"
@@ -56,7 +62,7 @@
                             name="is_anonim"
                             value="1"
                             @checked(old('is_anonim'))
-                            class="h-5 w-5 rounded border-2 border-desa-border text-desa-action focus:ring-2 focus:ring-desa-action"
+                            class="h-5 w-5 rounded border border-desa-border/60 accent-desa-action text-desa-action focus:ring-2 focus:ring-desa-action"
                         />
                         <span class="text-sm font-bold text-desa-dark">Kirim sebagai pengaduan anonim</span>
                     </label>
@@ -65,7 +71,7 @@
                     @enderror
                 </div>
 
-                <div id="identitas-anonim-notice" class="{{ old('is_anonim') ? '' : 'hidden' }} rounded-xl border-2 border-desa-border bg-desa-soft/70 p-4 text-xs text-desa-dark">
+                <div id="identitas-anonim-notice" class="{{ old('is_anonim') ? '' : 'hidden' }} rounded-xl border border-desa-bright bg-desa-soft/70 p-4 text-xs text-desa-dark">
                     <p class="font-extrabold text-sm text-desa-dark">Mode Pengaduan Anonim Aktif</p>
                 </div>
 
@@ -82,7 +88,7 @@
                             {{ old('is_anonim') ? 'disabled' : 'required' }}
                             maxlength="100"
                             autocomplete="name"
-                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:border-2 focus:border-desa-action"
                             placeholder="Nama lengkap"
                         />
                         @error('nama_pelapor')
@@ -102,7 +108,7 @@
                             {{ old('is_anonim') ? 'disabled' : 'required' }}
                             maxlength="25"
                             autocomplete="tel"
-                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                            class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:border-2 focus:border-desa-action"
                             placeholder="Contoh: 081234567890"
                         />
                         @error('no_hp')
@@ -119,7 +125,7 @@
                         id="kategori"
                         name="kategori"
                         required
-                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:border-2 focus:border-desa-action"
                     >
                         <option value="">Pilih kategori</option>
                         @foreach (['Pelayanan', 'Infrastruktur', 'Keamanan', 'Bansos', 'Lingkungan', 'Lainnya'] as $kategori)
@@ -139,7 +145,7 @@
                         name="lokasi"
                         value="{{ old('lokasi') }}"
                         maxlength="1000"
-                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:border-2 focus:border-desa-action"
                         placeholder="Pilih titik di peta atau ketik alamat/lokasi"
                     />
                     @error('lokasi')
@@ -149,7 +155,7 @@
                     <div class="mt-4 relative z-0 isolate">
                         <div
                             id="peta-lokasi"
-                            class="relative z-0 isolate h-72 sm:h-96 w-full rounded-lg border-2 border-desa-border overflow-hidden bg-desa-soft"
+                            class="relative z-0 isolate h-72 sm:h-96 w-full rounded-lg border border-desa-bright overflow-hidden bg-desa-soft"
                             style="isolation: isolate; z-index: 0; position: relative;"
                             role="region"
                             aria-label="Peta interaktif untuk memilih lokasi kejadian"
@@ -171,7 +177,7 @@
                         value="{{ old('judul_pengaduan') }}"
                         required
                         maxlength="150"
-                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:border-2 focus:border-desa-action"
                         placeholder="Ringkas pokok pengaduan Anda"
                     />
                     @error('judul_pengaduan')
@@ -188,7 +194,7 @@
                         name="isi_pengaduan"
                         required
                         rows="6"
-                        class="w-full min-h-[140px] px-3.5 py-3 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action"
+                        class="w-full min-h-[140px] px-3.5 py-3 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:border-2 focus:border-desa-action"
                         placeholder="Jelaskan kejadian, waktu, dan informasi lain yang membantu tindak lanjut."
                     >{{ old('isi_pengaduan') }}</textarea>
                     @error('isi_pengaduan')
@@ -203,7 +209,7 @@
                         id="foto_bukti"
                         name="foto_bukti"
                         accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                        class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark file:min-h-[36px] file:mr-3 file:px-3 file:rounded-md file:border-0 file:bg-desa-soft file:text-desa-dark file:font-semibold"
+                        class="w-full min-h-[44px] px-3 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark file:min-h-[36px] file:mr-3 file:px-3 file:rounded-md file:border-0 file:bg-desa-soft file:text-desa-dark file:font-semibold"
                     />
                     @error('foto_bukti')
                         <p class="text-xs font-bold text-red-600 mt-1">{{ $message }}</p>

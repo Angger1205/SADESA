@@ -9,6 +9,13 @@ class Panduan extends Model
 {
     use HasFactory;
 
+    public const KATEGORI = [
+        'pengajuan_surat' => 'Pengajuan Surat',
+        'pengaduan' => 'Pengaduan Warga',
+        'kependudukan' => 'Kependudukan',
+        'umum' => 'Informasi Umum',
+    ];
+
     protected $table = 'panduans';
 
     protected $fillable = [
@@ -29,5 +36,10 @@ class Panduan extends Model
             'is_aktif' => 'boolean',
             'urutan' => 'integer',
         ];
+    }
+
+    public function getLabelKategoriAttribute(): string
+    {
+        return self::KATEGORI[$this->kategori] ?? ucfirst(str_replace('_', ' ', (string) $this->kategori));
     }
 }

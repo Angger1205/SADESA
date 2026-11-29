@@ -9,7 +9,7 @@
     @endphp
 
     <div class="space-y-6">
-        <div class="bg-white rounded-2xl border-2 border-desa-border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="bg-white rounded-2xl border border-desa-bright p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <a href="{{ route('admin.surat.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-desa-action hover:underline mb-1">
                     &larr; Kembali ke Daftar Antrean E-Surat
@@ -31,7 +31,7 @@
                     <a
                         href="{{ route('surat.verifikasi', $surat->qr_token) }}"
                         target="_blank"
-                        class="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-lg bg-white text-desa-dark border-2 border-desa-border text-xs font-bold hover:bg-desa-soft transition-colors"
+                        class="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-lg bg-white text-desa-dark border border-desa-bright text-xs font-bold hover:bg-desa-soft transition-colors"
                     >
                         Halaman Validasi QR Publik
                     </a>
@@ -39,79 +39,12 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border-2 border-desa-border p-4 sm:p-5 shadow-xs">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div class="p-3.5 rounded-xl border-2 flex items-center gap-3 bg-emerald-50 border-emerald-600 text-emerald-950">
-                    <div class="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    </div>
-                    <div>
-                        <span class="text-[10px] uppercase font-bold text-emerald-800">Tahap 1 • Selesai</span>
-                        <h4 class="text-xs font-extrabold">Pengajuan Mandiri Warga</h4>
-                    </div>
-                </div>
+        @include('admin.surat._stepper')
 
-                @php
-                    $step2Selesai = in_array($surat->status, ['diproses', 'disetujui', 'selesai']);
-                    $step2Aktif = $surat->status === 'pending';
-                @endphp
-                <div class="p-3.5 rounded-xl border-2 flex items-center gap-3 {{ $step2Selesai ? 'bg-emerald-50 border-emerald-600 text-emerald-950' : ($step2Aktif ? 'bg-amber-50 border-amber-600 text-amber-950' : 'bg-desa-mist border-desa-border/40 text-desa-muted') }}">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 {{ $step2Selesai ? 'bg-emerald-700 text-white' : ($step2Aktif ? 'bg-amber-600 text-white' : 'bg-desa-soft text-desa-dark') }}">
-                        @if ($step2Selesai)
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        @else
-                            2
-                        @endif
-                    </div>
-                    <div>
-                        <span class="text-[10px] uppercase font-bold {{ $step2Selesai ? 'text-emerald-800' : ($step2Aktif ? 'text-amber-800' : 'text-desa-muted') }}">
-                            {{ $step2Selesai ? 'Tahap 2 • Terverifikasi' : ($step2Aktif ? 'Tahap 2 • Sedang Diperiksa' : 'Tahap 2') }}
-                        </span>
-                        <h4 class="text-xs font-extrabold">Verifikasi Berkas</h4>
-                    </div>
-                </div>
-
-                @php
-                    $step3Selesai = in_array($surat->status, ['disetujui', 'selesai']);
-                    $step3Aktif = $surat->status === 'diproses';
-                @endphp
-                <div class="p-3.5 rounded-xl border-2 flex items-center gap-3 {{ $step3Selesai ? 'bg-emerald-50 border-emerald-600 text-emerald-950' : ($step3Aktif ? 'bg-desa-soft border-desa-action text-desa-dark ring-2 ring-desa-action/20' : 'bg-desa-mist border-desa-border/40 text-desa-muted') }}">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 {{ $step3Selesai ? 'bg-emerald-700 text-white' : ($step3Aktif ? 'bg-desa-action text-white' : 'bg-desa-soft text-desa-dark') }}">
-                        @if ($step3Selesai)
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                        @else
-                            3
-                        @endif
-                    </div>
-                    <div>
-                        <span class="text-[10px] uppercase font-bold {{ $step3Selesai ? 'text-emerald-800' : ($step3Aktif ? 'text-desa-action' : 'text-desa-muted') }}">
-                            {{ $step3Selesai ? 'Tahap 3 • Disahkan' : ($step3Aktif ? 'Tahap 3 • Siap Disahkan' : 'Tahap 3') }}
-                        </span>
-                        <h4 class="text-xs font-extrabold">Pengesahan Kades</h4>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        @if (session('success'))
-            <div class="rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950 text-xs font-semibold" role="alert">
-                <p class="font-bold text-sm mb-1">Periksa kembali data keputusan:</p>
-                <ul class="list-disc list-inside space-y-0.5">
-                    @foreach ($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <x-form-alert errorMode="list" errorHeading="Periksa kembali data keputusan:" />
 
         @if (in_array($surat->status, ['disetujui', 'selesai']))
-            <div class="rounded-2xl border-2 border-emerald-700 bg-emerald-50 p-5 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="rounded-2xl border border-emerald-500 bg-emerald-50 p-5 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-700 text-white text-xs font-bold">
                         STATUS: DISETUJUI &amp; SIAP CETAK
@@ -129,7 +62,7 @@
                 </a>
             </div>
         @elseif ($surat->status === 'ditolak')
-            <div class="rounded-2xl border-2 border-red-700 bg-red-50 p-5 text-red-950 space-y-1">
+            <div class="rounded-2xl border border-red-500 bg-red-50 p-5 text-red-950 space-y-1">
                 <span class="inline-block px-2.5 py-0.5 rounded bg-red-700 text-white text-xs font-bold">
                     STATUS: PERMOHONAN DITOLAK
                 </span>
@@ -141,7 +74,7 @@
                 </p>
             </div>
         @elseif ($surat->status === 'diproses')
-            <div class="rounded-2xl border-2 border-desa-action bg-desa-soft p-5 text-desa-dark space-y-1">
+            <div class="rounded-2xl border border-desa-action bg-desa-soft p-5 text-desa-dark space-y-1">
                 <span class="inline-block px-2.5 py-0.5 rounded bg-desa-action text-white text-xs font-bold">
                     STATUS: TAHAP 2 • BERKAS TERVERIFIKASI • MENUNGGU PENGESAHAN KEPALA DESA
                 </span>
@@ -150,7 +83,7 @@
                 </h3>
             </div>
         @else
-            <div class="rounded-2xl border-2 border-amber-600 bg-amber-50 p-5 text-amber-950 space-y-1">
+            <div class="rounded-2xl border border-amber-500 bg-amber-50 p-5 text-amber-950 space-y-1">
                 <span class="inline-block px-2.5 py-0.5 rounded bg-amber-600 text-white text-xs font-bold">
                     STATUS: TAHAP 1 • MENUNGGU VERIFIKASI BERKAS STAF/ADMIN
                 </span>
@@ -162,59 +95,59 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-7 space-y-6">
-                <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b-2 border-desa-soft">
+                <div class="bg-white rounded-2xl border border-desa-bright p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-desa-soft">
                         <h3 class="text-base font-extrabold text-desa-dark">
                             1. Biodata Kependudukan Pemohon
                         </h3>
-                        <span class="px-2.5 py-1 rounded bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold">
+                        <span class="px-2.5 py-1 rounded bg-desa-soft text-desa-dark border border-desa-bright text-xs font-bold">
                             Status Surat: {{ strtoupper($surat->status) }}
                         </span>
                     </div>
 
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                        <div class="p-3 rounded-lg bg-desa-mist border border-blue-200">
+                        <div class="p-3 rounded-lg bg-desa-mist border border-desa-soft">
                             <dt class="text-xs font-bold text-desa-muted">Nama Lengkap</dt>
                             <dd class="font-extrabold text-desa-dark mt-0.5">{{ $surat->warga->nama_lengkap ?? '-' }}</dd>
                         </div>
-                        <div class="p-3 rounded-lg bg-desa-mist border border-blue-200">
+                        <div class="p-3 rounded-lg bg-desa-mist border border-desa-soft">
                             <dt class="text-xs font-bold text-desa-muted">NIK / No. KK</dt>
                             <dd class="font-mono font-bold text-desa-dark mt-0.5">{{ $surat->warga->nik ?? '-' }} / {{ $surat->warga->kartuKeluarga->no_kk ?? '-' }}</dd>
                         </div>
-                        <div class="p-3 rounded-lg bg-desa-mist border border-blue-200">
+                        <div class="p-3 rounded-lg bg-desa-mist border border-desa-soft">
                             <dt class="text-xs font-bold text-desa-muted">Tempat, Tgl Lahir</dt>
                             <dd class="font-semibold text-desa-dark mt-0.5">
                                 {{ $surat->warga->tempat_lahir ?? '-' }}, {{ $surat->warga && $surat->warga->tanggal_lahir ? $surat->warga->tanggal_lahir->format('d-m-Y') : '-' }}
                             </dd>
                         </div>
-                        <div class="p-3 rounded-lg bg-desa-mist border border-blue-200">
+                        <div class="p-3 rounded-lg bg-desa-mist border border-desa-soft">
                             <dt class="text-xs font-bold text-desa-muted">Jenis Kelamin / Agama / Pekerjaan</dt>
                             <dd class="font-semibold text-desa-dark mt-0.5">
                                 {{ $surat->warga->jenis_kelamin ?? '-' }} &bull; {{ $surat->warga->agama ?? '-' }} &bull; {{ $surat->warga->pekerjaan ?? '-' }}
                             </dd>
                         </div>
-                        <div class="sm:col-span-2 p-3 rounded-lg bg-desa-mist border border-blue-200">
+                        <div class="sm:col-span-2 p-3 rounded-lg bg-desa-mist border border-desa-soft">
                             <dt class="text-xs font-bold text-desa-muted">Alamat Domisili</dt>
                             <dd class="font-semibold text-desa-dark mt-0.5">
-                                {{ $surat->warga->kartuKeluarga->alamat ?? '-' }}, RT {{ $surat->warga->kartuKeluarga->rt ?? '00' }}/RW {{ $surat->warga->kartuKeluarga->rw ?? '00' }}, {{ $surat->warga->kartuKeluarga->dusun ?? 'Dusun Krajan' }}, Desa Pabelan
+                                {{ $surat->warga->kartuKeluarga->alamat ?? '-' }}, RT {{ $surat->warga->kartuKeluarga->rt ?? '00' }}/RW {{ $surat->warga->kartuKeluarga->rw ?? '00' }}, {{ $surat->warga->kartuKeluarga->dusun ?? 'Dusun Pabelan' }}, Desa Pabelan
                             </dd>
                         </div>
-                        <div class="sm:col-span-2 p-3 rounded-lg bg-desa-soft border border-desa-border">
+                        <div class="sm:col-span-2 p-3 rounded-lg bg-desa-soft border border-desa-bright">
                             <dt class="text-xs font-bold text-desa-action">Keperluan Pengajuan</dt>
                             <dd class="font-bold text-desa-dark mt-0.5">{{ $surat->keperluan }}</dd>
                         </div>
                     </dl>
                 </div>
 
-                <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4">
-                    <h3 class="text-base font-extrabold text-desa-dark pb-3 border-b-2 border-desa-soft">
+                <div class="bg-white rounded-2xl border border-desa-bright p-6 space-y-4">
+                    <h3 class="text-base font-extrabold text-desa-dark pb-3 border-b border-desa-soft">
                         2. Data Isian Tambahan Khusus
                     </h3>
 
                     @if (!empty($dataTambahan))
                         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                             @foreach ($dataTambahan as $key => $val)
-                                <div class="p-3 rounded-lg bg-desa-mist border border-blue-200">
+                                <div class="p-3 rounded-lg bg-desa-mist border border-desa-soft">
                                     <dt class="text-xs font-bold text-desa-muted">{{ ucwords(str_replace('_', ' ', $key)) }}</dt>
                                     <dd class="font-bold text-desa-dark mt-0.5">{{ is_array($val) ? implode(', ', $val) : $val }}</dd>
                                 </div>
@@ -225,8 +158,8 @@
                     @endif
                 </div>
 
-                <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4">
-                    <h3 class="text-base font-extrabold text-desa-dark pb-3 border-b-2 border-desa-soft">
+                <div class="bg-white rounded-2xl border border-desa-bright p-6 space-y-4">
+                    <h3 class="text-base font-extrabold text-desa-dark pb-3 border-b border-desa-soft">
                         3. Pemeriksaan Berkas Persyaratan Warga
                     </h3>
 
@@ -239,16 +172,16 @@
                                     $mime = is_array($info) ? ($info['mime_type'] ?? '') : '';
                                     $isImage = str_starts_with((string) $mime, 'image/') || preg_match('/\.(jpg|jpeg|png)$/i', (string) $path);
                                 @endphp
-                                <div class="rounded-xl border-2 border-desa-border bg-desa-mist p-3.5 flex flex-col justify-between gap-3">
+                                <div class="rounded-xl border border-desa-bright bg-desa-mist p-3.5 flex flex-col justify-between gap-3">
                                     <div>
-                                        <span class="inline-block px-2 py-0.5 rounded bg-desa-soft text-desa-dark text-[11px] font-mono font-bold mb-1">
+                                        <span class="inline-block px-2 py-0.5 rounded bg-desa-soft text-desa-dark text-xs font-mono font-bold mb-1">
                                             {{ $key }}
                                         </span>
                                         <p class="text-xs font-extrabold text-desa-dark">{{ $label }}</p>
                                     </div>
 
                                     @if ($path && $isImage)
-                                        <a href="{{ asset('storage/' . $path) }}" target="_blank" class="block rounded-lg overflow-hidden border border-desa-border bg-white">
+                                        <a href="{{ asset('storage/' . $path) }}" target="_blank" class="block rounded-lg overflow-hidden border border-desa-bright bg-white">
                                             <img src="{{ asset('storage/' . $path) }}" alt="{{ $label }}" class="w-full h-36 object-cover" />
                                         </a>
                                     @endif
@@ -257,7 +190,7 @@
                                         <a
                                             href="{{ asset('storage/' . $path) }}"
                                             target="_blank"
-                                            class="min-h-[44px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-white text-desa-action border border-desa-border text-xs font-bold hover:bg-desa-soft"
+                                            class="min-h-[44px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-white text-desa-action border border-desa-bright text-xs font-bold hover:bg-desa-soft"
                                         >
                                             Buka / Periksa Berkas Asli
                                         </a>
@@ -266,7 +199,7 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="p-4 rounded-xl bg-desa-mist border border-desa-border text-xs font-semibold text-desa-muted">
+                        <div class="p-4 rounded-xl bg-desa-mist border border-desa-bright text-xs font-semibold text-desa-muted">
                             Warga belum melampirkan file digital pada pengajuan ini.
                         </div>
                     @endif
@@ -280,13 +213,13 @@
                 @endphp
 
                 @if (in_array($surat->status, ['disetujui', 'selesai']))
-                    <div class="bg-white rounded-2xl border-2 border-emerald-700 p-6 space-y-4 shadow-xs">
-                        <div class="flex items-center gap-3 pb-3 border-b-2 border-emerald-100">
+                    <div class="bg-white rounded-2xl border border-emerald-500 p-6 space-y-4 shadow-xs">
+                        <div class="flex items-center gap-3 pb-3 border-b border-emerald-200">
                             <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </div>
                             <div>
-                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-700 text-white">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-700 text-white">
                                     Dokumen Resmi Terbit
                                 </span>
                                 <h3 class="text-base font-extrabold text-desa-dark mt-0.5">Surat Selesai Disahkan</h3>
@@ -298,13 +231,13 @@
                                 <span class="text-emerald-900 block font-bold">Nomor Surat Resmi:</span>
                                 <span class="font-mono font-extrabold text-sm text-emerald-950">{{ $surat->nomor_surat }}</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-desa-mist border border-desa-border/50">
+                            <div class="p-3 rounded-xl bg-desa-mist border border-desa-soft">
                                 <span class="text-desa-muted block font-bold">Pejabat Pengesah:</span>
                                 <span class="font-bold text-desa-dark">{{ $pejabatAktif->nama ?? 'Kepala Desa Pabelan' }}</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-desa-mist border border-desa-border/50">
+                            <div class="p-3 rounded-xl bg-desa-mist border border-desa-soft">
                                 <span class="text-desa-muted block font-bold">Waktu Pengesahan:</span>
-                                <span class="font-bold text-desa-dark">{{ $surat->tanggal_disetujui ? $surat->tanggal_disetujui->format('d F Y, H:i') : '-' }} WIB</span>
+                                <span class="font-bold text-desa-dark">{{ $surat->tanggal_disetujui ? $surat->tanggal_disetujui->locale('id')->translatedFormat('d F Y, H:i') : '-' }} WIB</span>
                             </div>
                         </div>
 
@@ -321,7 +254,7 @@
                                 <a
                                     href="{{ route('surat.verifikasi', $surat->qr_token) }}"
                                     target="_blank"
-                                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white text-desa-dark border-2 border-desa-border font-bold text-xs hover:bg-desa-soft transition-colors"
+                                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white text-desa-dark border border-desa-bright font-bold text-xs hover:bg-desa-soft transition-colors"
                                 >
                                     <span>Buka Lembar Validasi QR Publik</span>
                                 </a>
@@ -331,8 +264,8 @@
 
                 @elseif ($surat->status === 'diproses')
                     @if ($isKades)
-                        <div class="bg-white rounded-2xl border-2 border-emerald-700 p-6 space-y-4 shadow-xs">
-                            <div class="pb-3 border-b-2 border-emerald-200">
+                        <div class="bg-white rounded-2xl border border-emerald-500 p-6 space-y-4 shadow-xs">
+                            <div class="pb-3 border-b border-emerald-200">
                                 <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-700 text-white text-xs font-bold mb-1">
                                     TAHAP 2 • WEWENANG KEPALA DESA
                                 </span>
@@ -355,7 +288,7 @@
                                         name="nomor_surat"
                                         value="{{ old('nomor_surat', $surat->nomor_surat ?: $rekomendasiNomor) }}"
                                         required
-                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border font-mono font-bold text-sm text-desa-dark"
+                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 font-mono font-bold text-sm text-desa-dark"
                                     />
                                 </div>
 
@@ -367,7 +300,7 @@
                                         id="select-aparatur-kades"
                                         name="aparatur_id"
                                         required
-                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm font-bold text-desa-dark"
+                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm font-bold text-desa-dark"
                                     >
                                         @foreach ($aparaturs as $ap)
                                             <option value="{{ $ap->id }}" {{ (string) $pejabatTerpilih === (string) $ap->id ? 'selected' : '' }}>
@@ -382,7 +315,7 @@
                                         Metode Pengesahan / TTD <span class="text-red-700">*</span>
                                     </span>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border-2 border-desa-border bg-desa-mist cursor-pointer">
+                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-desa-bright bg-desa-mist cursor-pointer">
                                             <input
                                                 type="radio"
                                                 name="tipe_ttd"
@@ -395,7 +328,7 @@
                                             </span>
                                         </label>
 
-                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border-2 border-desa-border bg-desa-mist cursor-pointer">
+                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-desa-bright bg-desa-mist cursor-pointer">
                                             <input
                                                 type="radio"
                                                 name="tipe_ttd"
@@ -419,7 +352,7 @@
                                         type="text"
                                         name="catatan_admin"
                                         value="{{ old('catatan_admin', 'Surat pengantar telah disahkan secara resmi oleh Kepala Desa Pabelan.') }}"
-                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-xs text-desa-dark"
+                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-xs text-desa-dark"
                                     />
                                 </div>
 
@@ -433,8 +366,8 @@
                             </form>
                         </div>
                     @else
-                        <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4 shadow-xs">
-                            <div class="pb-3 border-b-2 border-desa-soft">
+                        <div class="bg-white rounded-2xl border border-desa-bright p-6 space-y-4 shadow-xs">
+                            <div class="pb-3 border-b border-desa-soft">
                                 <span class="inline-block px-2.5 py-0.5 rounded bg-desa-action text-white text-xs font-bold mb-1">
                                     TAHAP 2 • MENUNGGU KEPALA DESA
                                 </span>
@@ -443,14 +376,14 @@
                                 </h3>
                             </div>
 
-                            <div class="p-3.5 rounded-xl bg-desa-mist border border-desa-border/50 text-xs space-y-1">
+                            <div class="p-3.5 rounded-xl bg-desa-mist border border-desa-soft text-xs space-y-1">
                                 <p class="font-bold text-desa-dark">Draf Nomor Surat: <span class="font-mono font-extrabold text-desa-action">{{ $surat->nomor_surat ?: '-' }}</span></p>
                                 <p class="text-desa-muted">Diverifikasi oleh: <strong class="text-desa-dark">{{ $surat->diprosesOleh->name ?? 'Staf Pelayanan' }}</strong></p>
                                 <p class="text-desa-muted">Catatan Verifikasi: <em>"{{ $surat->catatan_admin }}"</em></p>
                             </div>
 
                             @if ($isAdmin)
-                                <details class="rounded-xl border border-desa-border/40 p-3 bg-desa-mist/60 text-xs">
+                                <details class="rounded-xl border border-desa-soft p-3 bg-desa-mist/60 text-xs">
                                     <summary class="font-bold text-desa-muted hover:text-desa-dark cursor-pointer">
                                         Opsi Pengesahan Darurat
                                     </summary>
@@ -475,47 +408,19 @@
                         </div>
                     @endif
 
-                    <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4 shadow-xs">
-                        <div class="pb-3 border-b-2 border-desa-soft">
-                            <span class="inline-block px-2.5 py-0.5 rounded bg-red-700 text-white text-xs font-bold mb-1">
-                                PENOLAKAN
-                            </span>
-                            <h3 class="text-base font-extrabold text-desa-dark">
-                                Tolak / Kembalikan ke Pemohon
-                            </h3>
-                        </div>
-
-                        <form action="{{ route('admin.surat.keputusan', $surat->id) }}" method="POST" class="space-y-4">
-                            @csrf
-                            <input type="hidden" name="keputusan" value="tolak" />
-
-                            <div>
-                                <label for="input-alasan-tolak-2" class="block text-xs font-bold text-desa-dark mb-1">
-                                    Alasan Penolakan <span class="text-red-700">*</span>
-                                </label>
-                                <textarea
-                                    id="input-alasan-tolak-2"
-                                    name="alasan_penolakan"
-                                    rows="3"
-                                    required
-                                    placeholder="Contoh: Berkas pemohon belum memenuhi syarat administratif..."
-                                    class="w-full p-3 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark"
-                                ></textarea>
-                            </div>
-
-                            <button
-                                type="submit"
-                                class="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-red-700 text-white font-extrabold text-sm hover:bg-red-900 transition-colors cursor-pointer"
-                            >
-                                Tolak Permohonan Surat
-                            </button>
-                        </form>
-                    </div>
+                    @include('admin.surat._form-tolak', [
+                        'badge' => 'PENOLAKAN',
+                        'heading' => 'Tolak / Kembalikan ke Pemohon',
+                        'inputId' => 'input-alasan-tolak-2',
+                        'label' => 'Alasan Penolakan',
+                        'placeholder' => 'Contoh: Berkas pemohon belum memenuhi syarat administratif...',
+                        'defaultValue' => '',
+                    ])
 
                 @else
                     @if (! $isKades)
-                        <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4 shadow-xs">
-                            <div class="pb-3 border-b-2 border-desa-soft">
+                        <div class="bg-white rounded-2xl border border-desa-bright p-6 space-y-4 shadow-xs">
+                            <div class="pb-3 border-b border-desa-soft">
                                 <span class="inline-block px-2.5 py-0.5 rounded bg-amber-600 text-white text-xs font-bold mb-1">
                                     TAHAP 1 • OPERATOR / STAF PELAYANAN
                                 </span>
@@ -538,7 +443,7 @@
                                         name="nomor_surat"
                                         value="{{ old('nomor_surat', $rekomendasiNomor) }}"
                                         required
-                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border font-mono font-bold text-sm text-desa-dark"
+                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 font-mono font-bold text-sm text-desa-dark"
                                     />
                                 </div>
 
@@ -550,7 +455,7 @@
                                         id="select-aparatur-staf"
                                         name="aparatur_id"
                                         required
-                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm font-bold text-desa-dark"
+                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm font-bold text-desa-dark"
                                     >
                                         @foreach ($aparaturs as $ap)
                                             <option value="{{ $ap->id }}" {{ (string) $pejabatTerpilih === (string) $ap->id ? 'selected' : '' }}>
@@ -565,7 +470,7 @@
                                         Rekomendasi Metode Tanda Tangan <span class="text-red-700">*</span>
                                     </span>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border-2 border-desa-border bg-desa-mist cursor-pointer">
+                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-desa-bright bg-desa-mist cursor-pointer">
                                             <input
                                                 type="radio"
                                                 name="tipe_ttd"
@@ -578,7 +483,7 @@
                                             </span>
                                         </label>
 
-                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border-2 border-desa-border bg-desa-mist cursor-pointer">
+                                        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-desa-bright bg-desa-mist cursor-pointer">
                                             <input
                                                 type="radio"
                                                 name="tipe_ttd"
@@ -602,7 +507,7 @@
                                         type="text"
                                         name="catatan_admin"
                                         value="{{ old('catatan_admin', 'Persyaratan berkas KTP dan KK telah diperiksa lengkap oleh staf pelayanan.') }}"
-                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-xs text-desa-dark"
+                                        class="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-xs text-desa-dark"
                                     />
                                 </div>
 
@@ -616,8 +521,8 @@
                             </form>
                         </div>
                     @else
-                        <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4 shadow-xs">
-                            <div class="pb-3 border-b-2 border-desa-soft">
+                        <div class="bg-white rounded-2xl border border-desa-bright p-6 space-y-4 shadow-xs">
+                            <div class="pb-3 border-b border-desa-soft">
                                 <span class="inline-block px-2.5 py-0.5 rounded bg-amber-600 text-white text-xs font-bold mb-1">
                                     TAHAP 1 • PROSES PEMERIKSAAN STAF
                                 </span>
@@ -643,42 +548,14 @@
                         </div>
                     @endif
 
-                    <div class="bg-white rounded-2xl border-2 border-desa-border p-6 space-y-4 shadow-xs">
-                        <div class="pb-3 border-b-2 border-desa-soft">
-                            <span class="inline-block px-2.5 py-0.5 rounded bg-red-700 text-white text-xs font-bold mb-1">
-                                OPSI TOLAK PERMOHONAN
-                            </span>
-                            <h3 class="text-base font-extrabold text-desa-dark">
-                                Tolak Permohonan
-                            </h3>
-                        </div>
-
-                        <form action="{{ route('admin.surat.keputusan', $surat->id) }}" method="POST" class="space-y-4">
-                            @csrf
-                            <input type="hidden" name="keputusan" value="tolak" />
-
-                            <div>
-                                <label for="input-alasan-tolak-staf" class="block text-xs font-bold text-desa-dark mb-1">
-                                    Alasan Penolakan / Berkas yang Kurang <span class="text-red-700">*</span>
-                                </label>
-                                <textarea
-                                    id="input-alasan-tolak-staf"
-                                    name="alasan_penolakan"
-                                    rows="3"
-                                    required
-                                    placeholder="Contoh: Foto KTP-el buram/tidak terbaca, mohon unggah ulang foto KTP yang jelas."
-                                    class="w-full p-3 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark"
-                                >{{ $surat->status === 'ditolak' ? $alasanTolak : '' }}</textarea>
-                            </div>
-
-                            <button
-                                type="submit"
-                                class="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-red-700 text-white font-extrabold text-sm hover:bg-red-900 transition-colors cursor-pointer"
-                            >
-                                Tolak Permohonan Surat
-                            </button>
-                        </form>
-                    </div>
+                    @include('admin.surat._form-tolak', [
+                        'badge' => 'OPSI TOLAK PERMOHONAN',
+                        'heading' => 'Tolak Permohonan',
+                        'inputId' => 'input-alasan-tolak-staf',
+                        'label' => 'Alasan Penolakan / Berkas yang Kurang',
+                        'placeholder' => 'Contoh: Foto KTP-el buram/tidak terbaca, mohon unggah ulang foto KTP yang jelas.',
+                        'defaultValue' => $surat->status === 'ditolak' ? $alasanTolak : '',
+                    ])
                 @endif
             </div>
         </div>

@@ -2,7 +2,7 @@
     <form
         method="POST"
         action="{{ route('admin.kependudukan.kk.store') }}"
-        class="bg-white rounded-2xl border-2 border-desa-border p-5 sm:p-6 space-y-5"
+        class="bg-white rounded-2xl border border-desa-bright p-5 sm:p-6 space-y-5"
     >
         @csrf
 

@@ -13,7 +13,7 @@
 @endphp
 
 <section @if($id) id="{{ $id }}" @endif {{ $attributes->merge(['class' => "w-full $bgClass"]) }}>
-    <div class="py-10 sm:py-14 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="py-8 sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         {{ $slot }}
     </div>
 </section>

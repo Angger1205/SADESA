@@ -1,24 +1,14 @@
 @php
-    $kelasInput = 'w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border-2 border-desa-border text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action';
+    $kelasInput = 'w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-desa-mist border border-desa-border/60 text-sm text-desa-dark focus:outline-none focus:ring-2 focus:ring-desa-action';
     $mode = $sedangDiubah ? 'ubah' : 'tambah';
 @endphp
 
 <x-admin-layout title="Kelola Galeri Dokumentasi" activeMenu="galeri">
     <div class="space-y-6">
-        @if (session('sukses'))
-            <div class="rounded-xl border-2 border-emerald-700 bg-emerald-50 p-4 text-emerald-950 text-sm font-semibold" role="status">{{ session('sukses') }}</div>
-        @endif
-        @if (session('gagal'))
-            <div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950 text-sm font-semibold" role="alert">{{ session('gagal') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-950 text-sm font-semibold" role="alert">
-                Data belum dapat disimpan. Periksa isian yang ditandai pada formulir di bawah.
-            </div>
-        @endif
+        <x-form-alert />
 
-        <section id="form-galeri" aria-labelledby="judul-form" class="bg-white rounded-2xl border-2 border-desa-border shadow-xs overflow-hidden">
-            <h2 id="judul-form" class="bg-desa-soft border-b-2 border-desa-border px-5 py-3 text-base font-extrabold text-desa-dark">
+        <section id="form-galeri" aria-labelledby="judul-form" class="bg-white rounded-2xl border border-desa-bright shadow-xs overflow-hidden">
+            <h2 id="judul-form" class="bg-desa-soft border-b border-desa-bright px-5 py-3 text-base font-extrabold text-desa-dark">
                 {{ $mode === 'ubah' ? 'Ubah album dokumentasi' : 'Buat album dokumentasi baru' }}
             </h2>
 
@@ -71,7 +61,7 @@
                         {{ $mode === 'ubah' ? 'Tambah foto' : 'Foto kegiatan' }}
                         @if ($mode === 'tambah') <span class="text-red-600">*</span> @endif
                     </label>
-                    <input type="file" id="fotos" name="fotos[]" multiple accept="image/png,image/jpeg,image/webp" @if ($mode === 'tambah') required @endif class="w-full text-sm text-desa-dark file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border file:border-desa-border file:bg-desa-soft file:text-desa-dark file:font-semibold file:cursor-pointer" />
+                    <input type="file" id="fotos" name="fotos[]" multiple accept="image/png,image/jpeg,image/webp" @if ($mode === 'tambah') required @endif class="w-full text-sm text-desa-dark file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border file:border-desa-bright file:bg-desa-soft file:text-desa-dark file:font-semibold file:cursor-pointer" />
                     <p class="text-xs text-desa-muted mt-1">Pilih beberapa foto sekaligus. Maksimal 10 foto per unggahan, masing-masing 2 MB (JPG, PNG, atau WebP). Foto pertama menjadi sampul album.</p>
                     @error('fotos') <p class="text-xs font-bold text-red-600 mt-1">{{ $message }}</p> @enderror
                     @error('fotos.*') <p class="text-xs font-bold text-red-600 mt-1">{{ $message }}</p> @enderror
@@ -87,7 +77,7 @@
                             <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @foreach ($sedangDiubah->fotos as $foto)
                                     @php $sampul = $sedangDiubah->cover_image === $foto->file_path; @endphp
-                                    <li class="rounded-xl border-2 {{ $sampul ? 'border-desa-action' : 'border-desa-border' }} overflow-hidden bg-desa-mist">
+                                    <li class="rounded-xl border {{ $sampul ? 'border-desa-action' : 'border-desa-bright' }} overflow-hidden bg-desa-mist">
                                         @if ($foto->url)
                                             <img src="{{ $foto->url }}" alt="{{ $foto->caption ?: 'Foto album' }}" class="w-full aspect-[4/3] object-cover" loading="lazy" />
                                         @else
@@ -101,7 +91,7 @@
                                             <input type="text" id="caption-{{ $foto->id }}" name="caption[{{ $foto->id }}]" value="{{ old('caption.'.$foto->id, $foto->caption) }}" maxlength="255" class="{{ $kelasInput }}" placeholder="Opsional" />
                                             <div class="flex flex-wrap gap-2">
                                                 @unless ($sampul)
-                                                    <button type="submit" form="sampul-foto-{{ $foto->id }}" class="inline-flex min-h-[44px] items-center px-3 py-2 rounded-lg bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold hover:bg-desa-bright cursor-pointer">Jadikan sampul</button>
+                                                    <button type="submit" form="sampul-foto-{{ $foto->id }}" class="inline-flex min-h-[44px] items-center px-3 py-2 rounded-lg bg-desa-soft text-desa-dark border border-desa-bright text-xs font-bold hover:bg-desa-bright cursor-pointer">Jadikan sampul</button>
                                                 @endunless
                                                 <button type="submit" form="hapus-foto-{{ $foto->id }}" onclick="return confirm('Hapus foto ini dari album?');" class="inline-flex min-h-[44px] items-center px-3 py-2 rounded-lg bg-red-50 text-red-950 border border-red-700 text-xs font-bold hover:bg-red-100 cursor-pointer">Hapus foto</button>
                                             </div>
@@ -148,11 +138,11 @@
             @if ($galeris->isEmpty())
                 <x-ui-state type="empty" title="Belum ada album" message="Belum ada album yang sesuai. Buat album baru melalui formulir di atas." />
             @else
-                <div class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs">
+                <div class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-desa-soft border-b-2 border-desa-border text-xs font-extrabold text-desa-dark">
+                                <tr class="bg-desa-soft border-b border-desa-bright text-xs font-extrabold text-desa-dark">
                                     <th scope="col" class="py-3.5 px-4">Sampul</th>
                                     <th scope="col" class="py-3.5 px-4">Judul album</th>
                                     <th scope="col" class="py-3.5 px-4">Kategori</th>
@@ -161,14 +151,14 @@
                                     <th scope="col" class="py-3.5 px-4 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-blue-200 text-sm">
+                            <tbody class="divide-y divide-desa-soft text-sm">
                                 @foreach ($galeris as $galeri)
                                     <tr class="hover:bg-desa-mist/70 transition-colors {{ $sedangDiubah?->id === $galeri->id ? 'bg-desa-soft/60' : '' }}">
                                         <td class="py-3.5 px-4">
                                             @if ($galeri->cover_url)
-                                                <img src="{{ $galeri->cover_url }}" alt="Sampul {{ $galeri->judul }}" class="w-20 h-14 object-cover rounded-lg border-2 border-desa-border" loading="lazy" />
+                                                <img src="{{ $galeri->cover_url }}" alt="Sampul {{ $galeri->judul }}" class="w-20 h-14 object-cover rounded-lg border border-desa-bright" loading="lazy" />
                                             @else
-                                                <div class="w-20 h-14 rounded-lg bg-desa-soft border-2 border-desa-border"></div>
+                                                <div class="w-20 h-14 rounded-lg bg-desa-soft border border-desa-bright"></div>
                                             @endif
                                         </td>
                                         <td class="py-3.5 px-4 min-w-56">
@@ -178,15 +168,31 @@
                                         <td class="py-3.5 px-4 text-desa-muted whitespace-nowrap">{{ $galeri->kategori }}</td>
                                         <td class="py-3.5 px-4 text-desa-muted whitespace-nowrap">{{ $galeri->tanggal_kegiatan->locale('id')->translatedFormat('d M Y') }}</td>
                                         <td class="py-3.5 px-4 font-mono text-desa-muted">{{ $galeri->fotos_count }}</td>
-                                        <td class="py-3.5 px-4">
-                                            <div class="flex flex-wrap justify-end gap-2">
-                                                <a href="{{ route('admin.informasi.galeri.index', ['ubah' => $galeri->id, 'page' => request('page')]) }}#form-galeri" class="inline-flex min-h-[44px] items-center px-3 py-2 rounded-lg bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold hover:bg-desa-bright">Ubah &amp; kelola foto</a>
-                                                <form action="{{ route('admin.informasi.galeri.destroy', $galeri->id) }}" method="POST" onsubmit="return confirm('Hapus album beserta seluruh fotonya secara permanen?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="inline-flex min-h-[44px] items-center px-3 py-2 rounded-lg bg-red-50 text-red-950 border border-red-700 text-xs font-bold hover:bg-red-100 cursor-pointer">Hapus</button>
-                                                </form>
-                                            </div>
+                                        <td class="py-3.5 px-4 whitespace-nowrap">
+                                            @php
+                                                $detailGaleri = [
+                                                    'title' => $galeri->judul,
+                                                    'subtitle' => $galeri->kategori,
+                                                    'badge' => $galeri->fotos_count . ' Foto',
+                                                    'image' => $galeri->cover_url,
+                                                    'link' => route('informasi.galeri.index', ['kategori' => $galeri->kategori]),
+                                                    'linkLabel' => 'Buka Galeri Publik',
+                                                    'fields' => [
+                                                        ['label' => 'Kategori', 'value' => $galeri->kategori],
+                                                        ['label' => 'Tanggal Kegiatan', 'value' => $galeri->tanggal_kegiatan->locale('id')->translatedFormat('d F Y')],
+                                                        ['label' => 'Lokasi', 'value' => $galeri->lokasi ?: '-'],
+                                                        ['label' => 'Jumlah Foto', 'value' => $galeri->fotos_count . ' foto'],
+                                                        ['label' => 'Deskripsi Album', 'value' => $galeri->deskripsi ?: '-', 'full' => true],
+                                                    ],
+                                                ];
+                                            @endphp
+                                            <x-admin-table-actions
+                                                :detail="$detailGaleri"
+                                                :editHref="route('admin.informasi.galeri.index', ['ubah' => $galeri->id, 'page' => request('page')]) . '#form-galeri'"
+                                                editTitle="Ubah & kelola foto"
+                                                :deleteAction="route('admin.informasi.galeri.destroy', $galeri->id)"
+                                                deleteConfirm="Hapus album beserta seluruh fotonya secara permanen?"
+                                            />
                                         </td>
                                     </tr>
                                 @endforeach

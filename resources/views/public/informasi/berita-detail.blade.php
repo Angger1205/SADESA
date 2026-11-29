@@ -1,6 +1,6 @@
 <x-app-layout :title="$berita->judul" activeNav="berita">
     <x-section-wrapper bgVariant="mist">
-        <div class="max-w-3xl mx-auto space-y-6">
+        <div class="space-y-6">
             <nav aria-label="Navigasi halaman" class="text-sm font-semibold text-desa-muted">
                 <a href="{{ route('informasi.berita.index') }}" class="inline-flex items-center min-h-[44px] hover:text-desa-action hover:underline">
                     Berita dan Pengumuman
@@ -9,19 +9,19 @@
                 <span>{{ $berita->kategori->nama_kategori ?? 'Umum' }}</span>
             </nav>
 
-            <article class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs">
+            <article class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs">
                 @if ($berita->thumbnail_url)
-                    <img src="{{ $berita->thumbnail_url }}" alt="Gambar berita: {{ $berita->judul }}" class="w-full max-h-[420px] object-cover border-b-2 border-desa-border" />
+                    <img src="{{ $berita->thumbnail_url }}" alt="Gambar berita: {{ $berita->judul }}" class="w-full max-h-[420px] object-cover border-b border-desa-soft" />
                 @endif
 
                 <div class="p-6 sm:p-8">
-                    <span class="inline-flex px-3 py-1 rounded-full bg-desa-soft text-desa-dark border border-desa-border text-xs font-bold">
+                    <span class="inline-flex px-3 py-1 rounded-full bg-desa-soft text-desa-dark border border-desa-bright text-xs font-bold">
                         {{ $berita->kategori->nama_kategori ?? 'Umum' }}
                     </span>
 
-                    <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold text-desa-dark leading-tight tracking-tight">
+                    <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold text-desa-dark leading-tight tracking-tight">
                         {{ $berita->judul }}
-                    </h2>
+                    </h1>
 
                     <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-desa-muted">
                         <time datetime="{{ $berita->tanggal_tampil->toDateString() }}">
@@ -34,7 +34,7 @@
                     </div>
 
                     @if ($berita->ringkasan)
-                        <p class="mt-6 text-base font-semibold text-desa-dark leading-relaxed border-l-4 border-desa-action pl-4">
+                        <p class="mt-6 text-base font-semibold text-desa-dark leading-relaxed bg-desa-mist/70 border border-desa-bright rounded-xl p-4">
                             {{ $berita->ringkasan }}
                         </p>
                     @endif
@@ -53,13 +53,13 @@
 
             @if ($terkait->isNotEmpty())
                 <section aria-labelledby="judul-terkait" class="pt-4 space-y-4">
-                    <h3 id="judul-terkait" class="text-lg font-extrabold text-desa-dark">Berita lain di kategori ini</h3>
+                    <h2 id="judul-terkait" class="text-lg font-extrabold text-desa-dark">Berita lain di kategori ini</h2>
                     <ul class="grid grid-cols-1 gap-3">
                         @foreach ($terkait as $lain)
                             <li>
                                 <a
                                     href="{{ route('informasi.berita.detail', $lain->slug) }}"
-                                    class="block bg-white rounded-xl border-2 border-desa-border p-4 hover:bg-desa-soft transition-colors"
+                                    class="block bg-white rounded-xl border border-desa-bright p-4 hover:bg-desa-soft transition-colors"
                                 >
                                     <span class="block text-xs font-bold text-desa-muted">
                                         {{ $lain->tanggal_tampil->locale('id')->translatedFormat('d F Y') }}

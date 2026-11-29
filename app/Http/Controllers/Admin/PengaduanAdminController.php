@@ -23,6 +23,8 @@ class PengaduanAdminController extends Controller
 
     public function index(Request $request)
     {
+        $this->pastikanAdmin($request);
+
         $filter = $request->validate([
             'kategori' => ['nullable', 'string', Rule::in(self::KATEGORI)],
             'status' => ['nullable', 'string', Rule::in(self::STATUS)],
@@ -42,8 +44,10 @@ class PengaduanAdminController extends Controller
         return view('admin.pengaduan.index', compact('pengaduans'));
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
+        $this->pastikanAdmin($request);
+
         $pengaduan = Pengaduan::with(['warga', 'ditanggapiOleh'])->findOrFail($id);
 
         return view('admin.pengaduan.tanggapi', compact('pengaduan'));

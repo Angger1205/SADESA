@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\JenisSuratController;
 use App\Http\Controllers\Admin\SuratPengantarController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\KartuKeluargaController;
+use App\Http\Controllers\Admin\PanduanAdminController;
 use App\Http\Controllers\Admin\WargaController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PengaduanAdminController;
@@ -22,10 +23,8 @@ use App\Http\Controllers\Admin\AparaturController;
 | Dikelola oleh: Anggota 1 (Admin/Master), Anggota 2 (Surat), Anggota 3 (Aduan), Anggota 4 & 5 (Konten & Profil)
 */
 
-Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
+Route::prefix('admin')->name('admin.')->middleware(['auth', PeranDiizinkan::class.':admin,kades'])->group(function () {
+    Route::redirect('/dashboard', '/admin/surat');
 
     // 1. Modul Kependudukan (Anggota 1)
     Route::prefix('kependudukan')
@@ -57,12 +56,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::prefix('surat')->name('surat.')->middleware(['can:akses-surat-admin'])->group(function () {
         Route::get('/', [SuratPengantarController::class, 'index'])->name('index');
 
-        // Penambahan Jenis Surat
-        Route::redirect('/master-jenis', '/admin/surat/penambahan-jenis-surat');
-        Route::get('/penambahan-jenis-surat', [JenisSuratController::class, 'index'])->name('jenis');
-        Route::post('/penambahan-jenis-surat', [JenisSuratController::class, 'store'])->name('jenis.store');
-        Route::put('/penambahan-jenis-surat/{id}', [JenisSuratController::class, 'update'])->name('jenis.update');
-        Route::delete('/penambahan-jenis-surat/{id}', [JenisSuratController::class, 'destroy'])->name('jenis.destroy');
+        // Penambahan Jenis Surat (khusus Administrator)
+        Route::middleware(PeranDiizinkan::class.':admin')->group(function () {
+            Route::redirect('/master-jenis', '/admin/surat/penambahan-jenis-surat');
+            Route::get('/penambahan-jenis-surat', [JenisSuratController::class, 'index'])->name('jenis');
+            Route::post('/penambahan-jenis-surat', [JenisSuratController::class, 'store'])->name('jenis.store');
+            Route::put('/penambahan-jenis-surat/{id}', [JenisSuratController::class, 'update'])->name('jenis.update');
+            Route::delete('/penambahan-jenis-surat/{id}', [JenisSuratController::class, 'destroy'])->name('jenis.destroy');
+        });
 
         // Verifikasi, Keputusan (ACC / Tolak), dan Cetak PDF A4
         Route::get('/{id}/proses', [SuratPengantarController::class, 'proses'])->name('proses');
@@ -126,8 +127,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
             });
         });
 
-    // Struktur Aparatur Desa
-    Route::get('/aparatur', [ProfilDesaController::class, 'aparatur'])->name('aparatur.index');
+    // Pengalihan tautan lama struktur aparatur desa
+    Route::redirect('/aparatur', '/admin/profil-desa/aparatur');
 
     // Profil Akun Pengguna Administrator / Aparatur
     Route::get('/profil-saya', [App\Http\Controllers\Admin\ProfilSayaController::class, 'show'])->name('profil.saya');
@@ -135,8 +136,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 
     // 6. Modul Panduan & Tutorial (Anggota 6)
     Route::prefix('panduan')->name('panduan.')->group(function () {
-        Route::get('/', function () {
-            return view('admin.panduan.index');
-        })->name('index');
+        Route::get('/', [PanduanAdminController::class, 'index'])->name('index');
+        Route::post('/', [PanduanAdminController::class, 'store'])->name('store');
+        Route::put('/{id}', [PanduanAdminController::class, 'update'])->name('update');
+        Route::delete('/{id}', [PanduanAdminController::class, 'destroy'])->name('destroy');
     });
 });

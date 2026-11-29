@@ -2,6 +2,7 @@
     @php
         $namaDesa = $profil->nama_desa ?? 'Pabelan';
         $kabupaten = $profil->kabupaten ?? 'Sukoharjo';
+        $logoDesaPath = $profil->logo_desa ?? 'images/logo-desa-pabelan.png';
         $isValid = $surat && in_array($surat->status, ['disetujui', 'selesai'], true);
         $pejabat = $surat ? ($surat->aparatur ?? $surat->ttdAparatur) : null;
         $nikDisensor = $surat && $surat->warga && $surat->warga->nik
@@ -11,10 +12,10 @@
 
     <x-section-wrapper bgVariant="mist">
         <div class="max-w-3xl mx-auto">
-            <div class="bg-white rounded-2xl border-2 border-desa-border overflow-hidden shadow-xs">
-                <div class="bg-desa-dark text-white p-6 flex items-center gap-4 border-b-2 border-desa-border">
-                    @if (file_exists(public_path('images/logo-desa-pabelan.png')))
-                        <img src="{{ asset('images/logo-desa-pabelan.png') }}" alt="Lambang Desa {{ $namaDesa }}" class="w-14 h-14 object-contain shrink-0" />
+            <div class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs">
+                <div class="bg-desa-dark text-white p-6 flex items-center gap-4 border-b border-desa-bright">
+                    @if ($logoDesaPath && file_exists(public_path($logoDesaPath)))
+                        <img src="{{ asset($logoDesaPath) }}" alt="Lambang Desa {{ $namaDesa }}" class="w-14 h-14 object-contain shrink-0" />
                     @endif
                     <div>
                         <h1 class="text-xl sm:text-2xl font-extrabold leading-tight">
@@ -81,7 +82,7 @@
                                     </dd>
                                 </div>
 
-                                <div class="sm:col-span-2 p-4 rounded-xl bg-desa-soft border-2 border-desa-border">
+                                <div class="sm:col-span-2 p-4 rounded-xl bg-desa-soft border border-desa-bright">
                                     <dt class="text-xs font-bold text-desa-action">Pejabat / Aparatur Penandatangan</dt>
                                     <dd class="font-extrabold text-desa-dark text-base mt-1">
                                         {{ $pejabat->nama ?? ($profil->nama_kepala_desa ?? 'Sujatno, S.Sos.') }}
@@ -94,7 +95,7 @@
                                     </dd>
                                 </div>
 
-                                <div class="sm:col-span-2 p-3.5 rounded-xl bg-desa-mist border border-blue-200">
+                                <div class="sm:col-span-2 p-3.5 rounded-xl bg-desa-mist border border-desa-bright">
                                     <dt class="text-xs font-bold text-desa-muted">Token Kriptografi QR Code</dt>
                                     <dd class="font-mono text-xs text-desa-dark break-all mt-1">
                                         {{ $surat->qr_token }}
@@ -103,7 +104,7 @@
                             </dl>
                         </div>
                     @else
-                        <div class="rounded-2xl border-2 border-red-700 bg-red-50 p-6 text-red-950 space-y-2">
+                        <div class="rounded-2xl border border-red-400 bg-red-50 p-6 text-red-950 space-y-2">
                             <span class="inline-block px-2.5 py-0.5 rounded bg-red-700 text-white text-xs font-extrabold">
                                 DOKUMEN TIDAK TERDAFTAR / TIDAK VALID
                             </span>
@@ -118,16 +119,34 @@
                             href="{{ route('home') }}"
                             class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg bg-desa-dark text-white text-xs font-bold hover:bg-desa-action transition-colors"
                         >
-                            &larr; Kembali ke Beranda Desa {{ $namaDesa }}
+                            Kembali ke Beranda Desa {{ $namaDesa }}
                         </a>
                         @if ($isValid)
-                            <a
-                                href="{{ route('warga.surat.cetak', $surat->id) }}"
-                                target="_blank"
-                                class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg bg-desa-action text-white text-xs font-bold hover:bg-desa-dark transition-colors"
-                            >
-                                Lihat Dokumen Cetak A4
-                            </a>
+                            @if (auth()->check() && auth()->user()->isAdmin())
+                                <a
+                                    href="{{ route('admin.surat.cetak', $surat->id) }}"
+                                    target="_blank"
+                                    class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg bg-desa-action text-white text-xs font-bold hover:bg-desa-dark transition-colors"
+                                >
+                                    Lihat Dokumen Cetak A4
+                                </a>
+                            @elseif (auth()->check() && auth()->user()->isWarga() && auth()->user()->warga_id === $surat->warga_id)
+                                <a
+                                    href="{{ route('warga.surat.cetak', $surat->id) }}"
+                                    target="_blank"
+                                    class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg bg-desa-action text-white text-xs font-bold hover:bg-desa-dark transition-colors"
+                                >
+                                    Lihat Dokumen Cetak A4
+                                </a>
+                            @else
+                                <button
+                                    type="button"
+                                    onclick="window.print()"
+                                    class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-lg bg-desa-action text-white text-xs font-bold hover:bg-desa-dark transition-colors cursor-pointer"
+                                >
+                                    Cetak Bukti Verifikasi
+                                </button>
+                            @endif
                         @endif
                     </div>
                 </div>
