@@ -187,9 +187,9 @@
     {{-- PROFIL DESA --}}
     <section class="py-12 sm:py-16 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-desa-dark rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-12 text-white">
+            <div class="sadesa-civic-banner rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-12 shadow-sm">
                 <div>
-                    <span class="text-desa-bright font-bold text-sm">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white font-bold text-xs">
                         Kenali Desa Kami
                     </span>
 

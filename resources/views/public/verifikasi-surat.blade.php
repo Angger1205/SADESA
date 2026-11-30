@@ -13,7 +13,7 @@
     <x-section-wrapper bgVariant="mist">
         <div class="max-w-3xl mx-auto">
             <div class="bg-white rounded-2xl border border-desa-bright overflow-hidden shadow-xs">
-                <div class="bg-desa-dark text-white p-6 flex items-center gap-4 border-b border-desa-bright">
+                <div class="sadesa-civic-banner p-6 flex items-center gap-4 border-b border-desa-bright">
                     @if ($logoDesaPath && file_exists(public_path($logoDesaPath)))
                         <img src="{{ asset($logoDesaPath) }}" alt="Lambang Desa {{ $namaDesa }}" class="w-14 h-14 object-contain shrink-0" />
                     @endif

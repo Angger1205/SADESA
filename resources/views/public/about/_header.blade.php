@@ -7,11 +7,8 @@
     $logoAdaHeader = file_exists(public_path($logoPathHeader));
 @endphp
 
-<header class="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-desa-dark via-desa-muted to-desa-action text-white p-6 sm:p-8 shadow-sm relative overflow-hidden">
-    <div class="hidden sm:block absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/10" aria-hidden="true"></div>
-    <div class="hidden sm:block absolute -bottom-16 right-20 w-36 h-36 rounded-full bg-white/5" aria-hidden="true"></div>
-
-    <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+<header class="sadesa-civic-banner rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div class="space-y-2.5">
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-white">
                 <span>Pemerintah Desa {{ $namaDesaHeader }}</span>

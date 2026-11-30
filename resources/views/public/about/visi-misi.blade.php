@@ -22,9 +22,9 @@
                 />
             @else
                 @if ($profil->visi)
-                    <section aria-labelledby="judul-visi" class="rounded-2xl bg-desa-dark text-white border border-desa-dark p-6 sm:p-8 shadow-sm relative overflow-hidden">
-                        <div class="relative space-y-3">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-extrabold text-desa-bright">
+                    <section aria-labelledby="judul-visi" class="sadesa-civic-banner rounded-2xl p-6 sm:p-8 shadow-sm">
+                        <div class="space-y-3">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold text-white">
                                 Visi Desa {{ $profil->nama_desa ?? 'Pabelan' }}
                             </span>
                             <h2 id="judul-visi" class="sr-only">Visi</h2>

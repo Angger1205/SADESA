@@ -265,6 +265,44 @@ dialog.sadesa-modal[open] {
     cursor: not-allowed;
 }
 
+.sadesa-civic-banner {
+    position: relative;
+    overflow: hidden;
+    color: #ffffff;
+    background-image: linear-gradient(135deg, var(--color-desa-dark) 0%, var(--color-desa-muted) 52%, var(--color-desa-action) 100%);
+}
+
+.sadesa-civic-banner > * {
+    position: relative;
+    z-index: 1;
+}
+
+@media (min-width: 640px) {
+    .sadesa-civic-banner::before,
+    .sadesa-civic-banner::after {
+        content: '';
+        position: absolute;
+        border-radius: 9999px;
+        pointer-events: none;
+    }
+
+    .sadesa-civic-banner::before {
+        top: -3rem;
+        right: -3rem;
+        width: 12rem;
+        height: 12rem;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sadesa-civic-banner::after {
+        bottom: -4rem;
+        right: 5rem;
+        width: 9rem;
+        height: 9rem;
+        background: rgba(255, 255, 255, 0.05);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;

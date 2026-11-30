@@ -138,6 +138,36 @@
             background: #fff;
             margin: 4px 0 2px 0;
         }
+        .ttd-basah-wrap {
+            position: relative;
+            height: 82px;
+            width: 200px;
+            margin: 2px auto 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .ttd-stempel {
+            position: absolute;
+            left: 4px;
+            top: -10px;
+            width: 88px;
+            height: 88px;
+            opacity: 0.82;
+            transform: rotate(-8deg);
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+        .ttd-goresan {
+            position: relative;
+            z-index: 1;
+            max-height: 66px;
+            max-width: 150px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
         .dokumen-footer {
             margin-top: 32px;
             padding-top: 8px;
@@ -333,6 +363,15 @@
                                 Ditandatangani Secara Elektronik<br>
                                 <span style="font-family: monospace; font-size: 7pt; color: #444;">ID Token: {{ substr($surat->qr_token, 0, 10) }}...</span>
                             </div>
+                        @elseif (($surat->tipe_ttd ?? 'qrcode') === 'basah' && in_array($surat->status, ['disetujui', 'selesai'], true))
+                            <div class="ttd-basah-wrap">
+                                @if (file_exists(public_path('images/stempel-desa-pabelan.svg')))
+                                    <img src="{{ asset('images/stempel-desa-pabelan.svg') }}" alt="Stempel Desa {{ $namaDesa }}" class="ttd-stempel">
+                                @endif
+                                @if (file_exists(public_path('images/ttd-kades-pabelan.png')))
+                                    <img src="{{ asset('images/ttd-kades-pabelan.png') }}" alt="Tanda Tangan {{ $namaPejabat }}" class="ttd-goresan">
+                                @endif
+                            </div>
                         @else
                             <div style="height: 76px;"></div>
                         @endif
@@ -355,7 +394,7 @@
             <div class="footnote-item">
                 Dokumen ini diterbitkan dan disahkan secara resmi oleh <strong>Pemerintah Desa {{ $namaDesa }}</strong> melalui Sistem Administrasi dan Informasi Desa (SADESA).
             </div>
-            @if ($surat->qr_token)
+            @if (($surat->tipe_ttd ?? 'qrcode') === 'qrcode' && $surat->qr_token)
                 <div class="footnote-item footnote-url">
                     Keabsahan dokumen dapat diverifikasi dengan memindai QR Code pada lembar ini atau mengunjungi tautan:
                     <span class="url-text">{{ $urlVerifikasi }}</span>
