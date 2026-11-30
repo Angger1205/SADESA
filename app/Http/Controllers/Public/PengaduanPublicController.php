@@ -135,11 +135,11 @@ class PengaduanPublicController extends Controller
 
     public function lacak(Request $request)
     {
-        $kodeTiket = $request->query('kode');
+        $kodeTiket = strtoupper(trim((string) $request->query('kode', '')));
         $pengaduan = null;
 
-        if ($kodeTiket) {
-            $pengaduan = Pengaduan::where('kode_pengaduan', $kodeTiket)->first();
+        if ($kodeTiket !== '') {
+            $pengaduan = Pengaduan::whereRaw('UPPER(kode_pengaduan) = ?', [$kodeTiket])->first();
         }
 
         return view('public.pengaduan.lacak', compact('pengaduan', 'kodeTiket'));

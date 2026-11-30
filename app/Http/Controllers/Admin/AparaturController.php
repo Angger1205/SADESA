@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\MengelolaBerkasInformasi;
 use App\Http\Controllers\Controller;
 use App\Models\Aparatur;
+use App\Models\SuratPengantar;
 use Illuminate\Http\Request;
 
 class AparaturController extends Controller
@@ -74,7 +75,11 @@ class AparaturController extends Controller
 
         // Aparatur yang pernah menandatangani surat tidak dihapus agar riwayat surat tetap utuh.
         // Cukup dinonaktifkan sehingga hilang dari bagan publik dan daftar penandatangan.
-        if ($aparatur->suratPengantarsDitandatangani()->exists()) {
+        $terhubungSurat = SuratPengantar::where('ttd_aparatur_id', $aparatur->id)
+            ->orWhere('aparatur_id', $aparatur->id)
+            ->exists();
+
+        if ($terhubungSurat) {
             $aparatur->update(['status_aktif' => false]);
 
             return redirect()

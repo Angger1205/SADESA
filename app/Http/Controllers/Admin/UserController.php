@@ -121,7 +121,7 @@ class UserController extends Controller
 
     private function validasi(Request $request, ?User $user = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => [
                 'required',
@@ -161,5 +161,11 @@ class UserController extends Controller
             'warga_id' => 'Data warga',
             'password' => 'Kata sandi',
         ]);
+
+        if (($data['role'] ?? null) !== 'warga') {
+            $data['warga_id'] = null;
+        }
+
+        return $data;
     }
 }

@@ -20,6 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, Request $request) {
-            return back()->with('error', 'Ukuran seluruh berkas lampiran yang diunggah melebihi batas kapasitas server. Mohon pastikan ukuran masing-masing berkas maksimal 4 MB.');
+            return back()->with('error', 'Ukuran seluruh berkas lampiran yang diunggah melebihi batas kapasitas server. Mohon pastikan ukuran masing-masing berkas maksimal 10 MB.');
         });
     })->create();

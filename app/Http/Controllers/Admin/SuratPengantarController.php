@@ -117,6 +117,10 @@ class SuratPengantarController extends Controller
         $adminUser = $this->ensureAdminAccess();
         $surat = SuratPengantar::with('jenisSurat')->findOrFail($id);
 
+        if ($redirect = $this->tolakJikaSudahDisahkan($surat)) {
+            return $redirect;
+        }
+
         $validated = $request->validate([
             'nomor_surat' => ['required', 'string', 'max:100', 'unique:surat_pengantars,nomor_surat,' . $surat->id],
             'aparatur_id' => ['nullable', 'exists:aparaturs,id'],
@@ -193,6 +197,10 @@ class SuratPengantarController extends Controller
     {
         $adminUser = $this->ensureAdminAccess();
         $surat = SuratPengantar::findOrFail($id);
+
+        if ($redirect = $this->tolakJikaSudahDisahkan($surat)) {
+            return $redirect;
+        }
 
         $validated = $request->validate([
             'alasan_penolakan' => ['required_without:catatan_admin', 'nullable', 'string', 'min:5', 'max:1000'],
@@ -272,5 +280,16 @@ class SuratPengantarController extends Controller
         } while (SuratPengantar::where('nomor_surat', $kandidat)->exists());
 
         return $kandidat;
+    }
+
+    protected function tolakJikaSudahDisahkan(SuratPengantar $surat)
+    {
+        if (in_array($surat->status, ['disetujui', 'selesai'], true)) {
+            return redirect()
+                ->route('admin.surat.proses', $surat->id)
+                ->with('gagal', 'Surat yang sudah disahkan tidak dapat diubah kembali atau ditolak.');
+        }
+
+        return null;
     }
 }

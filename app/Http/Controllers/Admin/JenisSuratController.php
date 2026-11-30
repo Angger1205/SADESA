@@ -102,24 +102,32 @@ class JenisSuratController extends Controller
 
         $kode = strtoupper(trim($validated['kode_surat']));
 
-        $syaratTambahan = $request->filled('syarat_tambahan_raw')
-            ? $this->parseSyaratTambahan($validated['syarat_tambahan_raw'])
+        $syaratTambahan = $request->exists('syarat_tambahan_raw')
+            ? $this->parseSyaratTambahan((string) ($validated['syarat_tambahan_raw'] ?? ''))
             : $jenisSurat->syarat_tambahan;
 
-        $formInputTambahan = $request->filled('form_input_tambahan_raw')
-            ? $this->parseFormInputTambahan($validated['form_input_tambahan_raw'])
+        $formInputTambahan = $request->exists('form_input_tambahan_raw')
+            ? $this->parseFormInputTambahan((string) ($validated['form_input_tambahan_raw'] ?? ''))
             : $jenisSurat->form_input_tambahan;
+
+        $deskripsi = $request->exists('deskripsi_kegunaan')
+            ? ($validated['deskripsi_kegunaan'] ?? null)
+            : $jenisSurat->deskripsi_kegunaan;
+
+        $templateNarasi = $request->exists('template_narasi')
+            ? ($validated['template_narasi'] ?? null)
+            : $jenisSurat->template_narasi;
 
         $jenisSurat->update([
             'kategori' => trim($validated['kategori']),
             'kode_surat' => $kode,
             'nama_surat' => trim($validated['nama_surat']),
-            'format_nomor' => $validated['format_nomor'] ?: $jenisSurat->format_nomor,
-            'deskripsi_kegunaan' => $validated['deskripsi_kegunaan'] ?? $jenisSurat->deskripsi_kegunaan,
-            'deskripsi' => $validated['deskripsi_kegunaan'] ?? $jenisSurat->deskripsi,
+            'format_nomor' => ! empty($validated['format_nomor']) ? $validated['format_nomor'] : $jenisSurat->format_nomor,
+            'deskripsi_kegunaan' => $deskripsi,
+            'deskripsi' => $request->exists('deskripsi_kegunaan') ? $deskripsi : $jenisSurat->deskripsi,
             'syarat_tambahan' => $syaratTambahan,
             'form_input_tambahan' => $formInputTambahan,
-            'template_narasi' => $validated['template_narasi'] ?? $jenisSurat->template_narasi,
+            'template_narasi' => $templateNarasi,
             'is_aktif' => $request->boolean('is_aktif', false),
         ]);
 

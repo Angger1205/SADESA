@@ -10,6 +10,7 @@ use App\Models\SuratPengantar;
 use App\Models\Warga;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class SuratController extends Controller
 {
@@ -86,6 +87,13 @@ class SuratController extends Controller
         if (! $warga) {
             return back()->withErrors(['warga' => 'Data kependudukan warga belum tersedia di sistem.'])->withInput();
         }
+
+        $request->validate([
+            'jenis_surat_id' => ['required', Rule::exists('jenis_surats', 'id')->where('is_aktif', true)],
+        ], [
+            'jenis_surat_id.required' => 'Silakan pilih jenis surat yang ingin diajukan.',
+            'jenis_surat_id.exists' => 'Jenis surat yang dipilih tidak ditemukan atau sedang nonaktif.',
+        ]);
 
         $jenisSurat = JenisSurat::where('is_aktif', true)->findOrFail($request->input('jenis_surat_id'));
 
