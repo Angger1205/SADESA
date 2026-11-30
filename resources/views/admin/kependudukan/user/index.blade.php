@@ -67,7 +67,13 @@
                                 <tr class="hover:bg-desa-mist/70 transition-colors">
                                     <td class="py-3.5 px-4 font-mono">{{ $users->firstItem() + $loop->index }}</td>
                                     <td class="py-3.5 px-4">
+                                        @php
+                                            $isAdminUtama = isset($adminUtamaId) && $u->id === $adminUtamaId;
+                                        @endphp
                                         <span class="font-bold text-desa-dark">{{ $u->name }}</span>
+                                        @if ($isAdminUtama)
+                                            <span class="ml-1 inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-desa-action text-white">Admin Utama</span>
+                                        @endif
                                         @if ($u->is(auth()->user()))
                                             <span class="ml-1 inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-desa-bright text-desa-dark border border-desa-bright">Akun Anda</span>
                                         @endif
@@ -88,9 +94,6 @@
                                                 'title' => $u->name,
                                                 'subtitle' => $u->email,
                                                 'badge' => $labelPeranUser,
-                                                'link' => route('admin.kependudukan.user.edit', $u),
-                                                'linkLabel' => 'Ubah Akun Pengguna',
-                                                'sameTab' => true,
                                                 'fields' => [
                                                     ['label' => 'Nama Lengkap', 'value' => $u->name],
                                                     ['label' => 'Alamat Email', 'value' => $u->email],
@@ -100,11 +103,16 @@
                                                     ['label' => 'Tanggal Terdaftar', 'value' => $u->created_at?->locale('id')->translatedFormat('d F Y') ?? '-'],
                                                 ],
                                             ];
+                                            if (! $isAdminUtama) {
+                                                $detailUser['link'] = route('admin.kependudukan.user.edit', $u);
+                                                $detailUser['linkLabel'] = 'Ubah Akun Pengguna';
+                                                $detailUser['sameTab'] = true;
+                                            }
                                         @endphp
                                         <x-admin-table-actions
                                             :detail="$detailUser"
-                                            :editHref="route('admin.kependudukan.user.edit', $u)"
-                                            :deleteAction="! $u->is(auth()->user()) ? route('admin.kependudukan.user.destroy', $u) : null"
+                                            :editHref="! $isAdminUtama ? route('admin.kependudukan.user.edit', $u) : null"
+                                            :deleteAction="(! $isAdminUtama && ! $u->is(auth()->user())) ? route('admin.kependudukan.user.destroy', $u) : null"
                                             :deleteConfirm="'Hapus akun ' . $u->email . '? Tindakan ini tidak bisa dibatalkan.'"
                                         />
                                     </td>

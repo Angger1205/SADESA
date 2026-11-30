@@ -29,7 +29,9 @@ class UserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.kependudukan.user.index', compact('users', 'cari', 'peran'));
+        $adminUtamaId = $this->adminUtamaId();
+
+        return view('admin.kependudukan.user.index', compact('users', 'cari', 'peran', 'adminUtamaId'));
     }
 
     public function create()
@@ -52,6 +54,10 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        if ($redirect = $this->tolakJikaAdminUtama($user)) {
+            return $redirect;
+        }
+
         return view('admin.kependudukan.user.edit', [
             'akun' => $user,
             'wargas' => $this->daftarWarga($user),
@@ -60,6 +66,10 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        if ($redirect = $this->tolakJikaAdminUtama($user)) {
+            return $redirect;
+        }
+
         $data = $this->validasi($request, $user);
 
         if ($user->is($request->user()) && $data['role'] !== $user->role) {
@@ -82,6 +92,10 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        if ($redirect = $this->tolakJikaAdminUtama($user)) {
+            return $redirect;
+        }
+
         if ($user->is($request->user())) {
             return back()->with('gagal', 'Anda tidak dapat menghapus akun yang sedang Anda pakai.');
         }
@@ -167,5 +181,26 @@ class UserController extends Controller
         }
 
         return $data;
+    }
+
+    private function adminUtamaId(): ?int
+    {
+        return User::where('role', 'admin')->orderBy('id')->value('id');
+    }
+
+    private function adalahAdminUtama(User $user): bool
+    {
+        return $user->role === 'admin' && $user->id === $this->adminUtamaId();
+    }
+
+    private function tolakJikaAdminUtama(User $user): ?RedirectResponse
+    {
+        if (! $this->adalahAdminUtama($user)) {
+            return null;
+        }
+
+        return redirect()
+            ->route('admin.kependudukan.user.index')
+            ->with('gagal', 'Akun Administrator utama (pertama) dilindungi dan tidak dapat diubah atau dihapus.');
     }
 }

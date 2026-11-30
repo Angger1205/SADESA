@@ -222,3 +222,81 @@ test('hapus aparatur yang terhubung di kolom aparatur_id hanya menonaktifkan tan
     expect($aparaturSegar)->not->toBeNull();
     expect($aparaturSegar->status_aktif)->toBeFalse();
 });
+
+test('admin pertama tidak dapat diubah atau dihapus tetapi admin kedua bisa', function () {
+    $adminPertama = User::create([
+        'name' => 'Admin Utama',
+        'email' => 'admin1@sadesa.id',
+        'password' => 'password',
+        'role' => 'admin',
+    ]);
+    $adminKedua = User::create([
+        'name' => 'Admin Kedua',
+        'email' => 'admin2@sadesa.id',
+        'password' => 'password',
+        'role' => 'admin',
+    ]);
+
+    $this->actingAs($adminKedua)
+        ->get("/admin/kependudukan/pengguna/{$adminPertama->id}/edit")
+        ->assertRedirect('/admin/kependudukan/pengguna')
+        ->assertSessionHas('gagal');
+
+    $this->actingAs($adminKedua)
+        ->put("/admin/kependudukan/pengguna/{$adminPertama->id}", [
+            'name' => 'Diretas',
+            'email' => 'admin1@sadesa.id',
+            'role' => 'warga',
+        ])
+        ->assertRedirect('/admin/kependudukan/pengguna')
+        ->assertSessionHas('gagal');
+
+    $this->actingAs($adminKedua)
+        ->delete("/admin/kependudukan/pengguna/{$adminPertama->id}")
+        ->assertRedirect('/admin/kependudukan/pengguna')
+        ->assertSessionHas('gagal');
+
+    expect($adminPertama->fresh()->name)->toBe('Admin Utama');
+
+    $this->actingAs($adminPertama)
+        ->get("/admin/kependudukan/pengguna/{$adminKedua->id}/edit")
+        ->assertStatus(200);
+
+    $this->actingAs($adminPertama)
+        ->put("/admin/kependudukan/pengguna/{$adminKedua->id}", [
+            'name' => 'Admin Kedua Diperbarui',
+            'email' => 'admin2@sadesa.id',
+            'role' => 'admin',
+        ])
+        ->assertRedirect('/admin/kependudukan/pengguna')
+        ->assertSessionHas('sukses');
+
+    expect($adminKedua->fresh()->name)->toBe('Admin Kedua Diperbarui');
+});
+
+test('login admin dan kades langsung diarahkan ke beranda', function () {
+    User::create([
+        'name' => 'Admin Desa',
+        'email' => 'admin@sadesa.id',
+        'password' => 'password',
+        'role' => 'admin',
+    ]);
+    User::create([
+        'name' => 'Kepala Desa',
+        'email' => 'kades@sadesa.id',
+        'password' => 'password',
+        'role' => 'kades',
+    ]);
+
+    $this->post('/login', [
+        'email' => 'admin@sadesa.id',
+        'password' => 'password',
+    ])->assertRedirect('/');
+
+    $this->post('/logout');
+
+    $this->post('/login', [
+        'email' => 'kades@sadesa.id',
+        'password' => 'password',
+    ])->assertRedirect('/');
+});

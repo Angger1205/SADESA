@@ -32,11 +32,7 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        $tujuanBawaan = $request->user()?->isAdmin()
-            ? route('admin.surat.index')
-            : route('home');
-
-        return redirect()->intended($tujuanBawaan);
+        return redirect()->intended(route('home'));
     }
 
     public function destroy(Request $request)
